@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "InvoiceGenerated.v1.schema.json",
+  "title": "InvoiceGenerated (v1) data",
+  "description": "An invoice was produced (PDF in Blob Storage).",
+  "x-producer": "billing-service",
+  "x-topic": "billing-events",
+  "x-consumers": [
+    "notification-service"
+  ],
+  "type": "object",
+  "required": [
+    "amount",
+    "invoice_id",
+    "patient_id",
+    "type"
+  ],
+  "properties": {
+    "invoice_id": {
+      "type": "string",
+      "pattern": "^INV-"
+    },
+    "amount": {
+      "type": "number"
+    },
+    "type": {
+      "enum": [
+        "opd",
+        "ipd"
+      ]
+    },
+    "patient_id": {
+      "type": "string",
+      "pattern": "^P-"
+    },
+    "admission_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

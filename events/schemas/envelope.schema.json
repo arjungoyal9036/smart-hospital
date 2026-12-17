@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "envelope.schema.json",
+  "title": "Event envelope",
+  "description": "Every message on Service Bus. `data` never contains names, contact details or clinical free text.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_type",
+    "event_version",
+    "occurred_at",
+    "producer",
+    "correlation_id",
+    "data"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 8,
+      "description": "Unique; also the Service Bus MessageId (duplicate detection) and the idempotency key"
+    },
+    "event_type": {
+      "enum": [
+        "AppointmentBooked",
+        "AppointmentCancelled",
+        "AppointmentNoShow",
+        "AppointmentRescheduled",
+        "CriticalLabValueDetected",
+        "EncounterClosed",
+        "InvoiceGenerated",
+        "LabOrdered",
+        "LabResultReady",
+        "MedicationDispensed",
+        "PatientAdmitted",
+        "PatientCheckedIn",
+        "PatientDischarged",
+        "PatientRegistered",
+        "PaymentReceived",
+        "PrescriptionIssued",
+        "StockBelowReorderLevel",
+        "WaitlistSlotOffered"
+      ]
+    },
+    "event_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producer": {
+      "type": "string"
+    },
+    "correlation_id": {
+      "type": "string"
+    },
+    "traceparent": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "W3C trace context, continued by consumers"
+    },
+    "patient_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "HMAC pseudonym of the patient id (for telemetry); never a name"
+    },
+    "data": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "scenario": 2,
+  "name": "Slow Appointment database",
+  "rule": "booking_latency",
+  "alert": "Booking latency",
+  "alert_target": "appointment-service",
+  "mttd_s": 16,
+  "mttr_s": 18,
+  "alert_resolved_s": 195,
+  "passed": true,
+  "verified": true,
+  "evidence": {
+    "slow_ops": [
+      {
+        "service": "appointment-service",
+        "operation": "POST /v1/appointments/{aid}/cancel",
+        "p95_ms": 1774.9,
+        "p50_ms": 10.8,
+        "calls": 67
+      },
+      {
+        "service": "appointment-service",
+        "operation": "POST /v1/appointments",
+        "p95_ms": 1031.9,
+        "p50_ms": 7.1,
+        "calls": 147
+      },
+      {
+        "service": "appointment-service",
+        "operation": "GET /v1/slots",
+        "p95_ms": 290.2,
+        "p50_ms": 269.9,
+        "calls": 216
+      }
+    ],
+    "db_alerts": [],
+    "traces_with_db_query": [],
+    "booking_ms_before": 26,
+    "chaos_log": [
+      {
+        "ts": "2026-12-17T10:33:32.838Z",
+        "service": "appointment-service",
+        "event": "chaos.set",
+        "trace_id": "f8d3c936e5d753ae441630b7feb88ee2",
+        "correlation_id": "c-0b3e17149d3c"
+      },
+      {
+        "ts": "2026-12-17T10:30:00.169Z",
+        "service": "appointment-service",
+        "event": "chaos.set",
+        "trace_id": "589ab2b7c966f6ca95a4b39a82e8b38d",
+        "correlation_id": "c-fec4ac1bbe6c"
+      },
+      {
+        "ts": "2026-12-17T10:29:41.859Z",
+        "service": "appointment-service",
+        "event": "chaos.set",
+        "trace_id": "34a28dad6fa96e833c31180caa2a514a",
+        "correlation_id": "c-926785ab6d3e"
+      },
+      {
+        "ts": "2026-12-17T10:29:34.236Z",
+        "service": "appointment-service",
+        "event": "chaos.set",
+        "trace_id": "307de98cf9c197586950ab3ec5d1e590",
+        "correlation_id": "c-9c9942807dec"
+      },
+      {
+        "ts": "2026-12-17T10:29:24.659Z",
+        "service": "appointment-service",
+        "event": "chaos.set",
+        "trace_id": "f863885ead28dab11ff4c759871d6977",
+        "correlation_id": "c-e5d9c5c804de"
+      },
+      {
+        "ts": "2026-12-17T10:29:13.484Z",
+        "service": "appointment-service",
+        "event": "chaos.set",
+        "trace_id": "dfe534450daa13a64a0071044f480d34",
+        "correlation_id": "c-a08050f5cf91"
+      }
+    ],
+    "failing_traces": [
+      "0efa571b523e2c95ac215771f7391500",
+      "4762e584b033f308a04abce282dd172e"
+    ]
+  },
+  "window_scale": 0.3,
+  "at": "2026-12-17T16:06:47"
+}

@@ -1,0 +1,17 @@
+// Title: Critical lab alert acknowledgement time
+// Purpose: Time from CriticalLabValueDetected to doctor acknowledgement per flow; flags late (> 15 min) or open alerts.
+let target_min = 15;
+let detected = AppTraces
+    | where TimeGenerated > ago(7d) and Message has 'lab.critical.detected'
+    | summarize detected_at = min(TimeGenerated) by correlation_id = tostring(Properties.correlation_id);
+let acked = AppTraces
+    | where TimeGenerated > ago(7d) and Message has 'lab.critical.acknowledged'
+    | summarize acknowledged_at = min(TimeGenerated) by correlation_id = tostring(Properties.correlation_id);
+detected
+| join kind=leftouter acked on correlation_id
+| extend ack_min = round(datetime_diff('second', acknowledged_at, detected_at) / 60.0, 1)
+| extend state = case(isnull(acknowledged_at) and detected_at < ago(target_min * 1m), 'open-late',
+                      isnull(acknowledged_at), 'open',
+                      ack_min > target_min, 'acknowledged-late', 'acknowledged-on-time')
+| project detected_at, correlation_id, acknowledged_at, ack_min, state
+| order by detected_at desc

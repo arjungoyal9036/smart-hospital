@@ -1,0 +1,140 @@
+{
+  "users": 200,
+  "seconds": 603,
+  "total_requests": 60568,
+  "throughput_rps": 100.5,
+  "overall_p50_ms": 23.4,
+  "overall_p95_ms": 448.3,
+  "operations": {
+    "GET invoices": {
+      "requests": 3925,
+      "rps": 6.51,
+      "p50_ms": 23.9,
+      "p95_ms": 162.4,
+      "p99_ms": 2422.5,
+      "server_errors": 0,
+      "conflicts_409": 0,
+      "other_4xx": 0
+    },
+    "GET lab orders": {
+      "requests": 5550,
+      "rps": 9.21,
+      "p50_ms": 127.3,
+      "p95_ms": 774.9,
+      "p99_ms": 2608.9,
+      "server_errors": 1,
+      "conflicts_409": 0,
+      "other_4xx": 0
+    },
+    "GET patient": {
+      "requests": 8347,
+      "rps": 13.85,
+      "p50_ms": 16.1,
+      "p95_ms": 144.3,
+      "p99_ms": 2383.4,
+      "server_errors": 0,
+      "conflicts_409": 0,
+      "other_4xx": 4696
+    },
+    "GET pharmacy queue": {
+      "requests": 4465,
+      "rps": 7.41,
+      "p50_ms": 24.4,
+      "p95_ms": 178.4,
+      "p99_ms": 2611.0,
+      "server_errors": 0,
+      "conflicts_409": 0,
+      "other_4xx": 0
+    },
+    "GET slots": {
+      "requests": 19581,
+      "rps": 32.49,
+      "p50_ms": 13.4,
+      "p95_ms": 169.0,
+      "p99_ms": 2874.3,
+      "server_errors": 13,
+      "conflicts_409": 0,
+      "other_4xx": 13809
+    },
+    "GET wards": {
+      "requests": 4572,
+      "rps": 7.59,
+      "p50_ms": 35.7,
+      "p95_ms": 191.0,
+      "p99_ms": 2514.3,
+      "server_errors": 0,
+      "conflicts_409": 0,
+      "other_4xx": 0
+    },
+    "GET worklist": {
+      "requests": 6803,
+      "rps": 11.29,
+      "p50_ms": 16.0,
+      "p95_ms": 132.6,
+      "p99_ms": 2968.8,
+      "server_errors": 0,
+      "conflicts_409": 0,
+      "other_4xx": 3861
+    },
+    "POST agent chat (FAQ)": {
+      "requests": 2830,
+      "rps": 4.7,
+      "p50_ms": 194.7,
+      "p95_ms": 880.5,
+      "p99_ms": 2834.8,
+      "server_errors": 0,
+      "conflicts_409": 0,
+      "other_4xx": 0
+    },
+    "POST appointments (book)": {
+      "requests": 4495,
+      "rps": 7.46,
+      "p50_ms": 8.2,
+      "p95_ms": 850.7,
+      "p99_ms": 3472.5,
+      "server_errors": 0,
+      "conflicts_409": 2,
+      "other_4xx": 3669
+    }
+  },
+  "slo": [
+    {
+      "slo": "Booking API p95 < 800 ms",
+      "target": 800,
+      "measured": 850.7,
+      "met": false
+    },
+    {
+      "slo": "Booking requests non-5xx >= 99 %",
+      "target": 0.99,
+      "measured": 1.0,
+      "met": true
+    },
+    {
+      "slo": "All requests non-5xx >= 99.5 %",
+      "target": 0.995,
+      "measured": 0.9998,
+      "met": true
+    },
+    {
+      "slo": "Read APIs p95 < 500 ms",
+      "target": 500,
+      "measured": 340.8,
+      "met": true
+    }
+  ],
+  "think_time_s": [
+    1.0,
+    3.0
+  ],
+  "note": "409s on booking are expected: virtual users race for the same free slots (double-booking protection).",
+  "t8_restart": {
+    "kill_at_s": 300,
+    "healthy_after_s": 8.4,
+    "requests_in_window": 1472,
+    "errors_in_window": 12,
+    "appointment_requests_in_window": 595,
+    "appointment_errors_in_window": 12,
+    "other_services_errors_in_window": 0
+  }
+}

@@ -1,0 +1,33 @@
+# Keep build context small and free of secrets
+.git
+.github
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+.venv
+venv
+env
+.env
+.env.*
+!.env.example
+*.log
+**/node_modules
+docs
+infra
+monitoring
+tests
+**/tests
+scripts
+*.md
+!data/knowledge_base/**/*.md
+.vscode
+.idea
+docker-compose*.yml
+**/*.pem
+**/*.key
+
+# local runtime data (SQLite DBs, logs) never goes into images
+.data
+**/.data

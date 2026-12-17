@@ -1,0 +1,179 @@
+{
+  "run_at": "2026-12-17T16:18:40",
+  "rules": [
+    {
+      "rule": "service_down",
+      "title": "Service down",
+      "fired_today": 7,
+      "first_fired": "15:54:10",
+      "severity": 1,
+      "targets": [
+        "bed-ward-service",
+        "lab-service",
+        "mcp-servers",
+        "notification-service"
+      ],
+      "action_group_notified": true,
+      "exercise": null
+    },
+    {
+      "rule": "high_failure_rate",
+      "title": "High failure rate",
+      "fired_today": 1,
+      "first_fired": "16:16:17",
+      "severity": 2,
+      "targets": [
+        "gateway"
+      ],
+      "action_group_notified": true,
+      "exercise": {
+        "fired": true,
+        "seconds": 44,
+        "target": "gateway",
+        "detail": "15/177 failed (8.5%)"
+      }
+    },
+    {
+      "rule": "booking_latency",
+      "title": "Booking latency",
+      "fired_today": 2,
+      "first_fired": "15:59:53",
+      "severity": 3,
+      "targets": [
+        "appointment-service"
+      ],
+      "action_group_notified": true,
+      "exercise": null
+    },
+    {
+      "rule": "dead_letter",
+      "title": "Dead-letter messages",
+      "fired_today": 1,
+      "first_fired": "16:10:12",
+      "severity": 2,
+      "targets": [
+        "service-bus"
+      ],
+      "action_group_notified": true,
+      "exercise": null
+    },
+    {
+      "rule": "event_backlog",
+      "title": "Event backlog",
+      "fired_today": 1,
+      "first_fired": "15:56:11",
+      "severity": 2,
+      "targets": [
+        "emr-events/lab-service"
+      ],
+      "action_group_notified": true,
+      "exercise": null
+    },
+    {
+      "rule": "critical_lab_late",
+      "title": "Critical lab alert late",
+      "fired_today": 1,
+      "first_fired": "16:16:57",
+      "severity": 1,
+      "targets": [
+        "lab-service"
+      ],
+      "action_group_notified": true,
+      "exercise": {
+        "fired": true,
+        "seconds": 28,
+        "target": "lab-service",
+        "detail": "1 critical value(s) not acknowledged in time"
+      }
+    },
+    {
+      "rule": "container_instability",
+      "title": "Container instability",
+      "fired_today": 1,
+      "first_fired": "16:17:27",
+      "severity": 2,
+      "targets": [
+        "bed-ward-service"
+      ],
+      "action_group_notified": true,
+      "exercise": {
+        "fired": true,
+        "seconds": 30,
+        "target": "bed-ward-service",
+        "detail": "4 restarts in 15 min"
+      }
+    },
+    {
+      "rule": "db_pressure",
+      "title": "Database pressure",
+      "fired_today": 2,
+      "first_fired": "15:56:51",
+      "severity": 3,
+      "targets": [
+        "appointment-service"
+      ],
+      "action_group_notified": true,
+      "exercise": null
+    },
+    {
+      "rule": "llm_throttling",
+      "title": "LLM throttling",
+      "fired_today": 1,
+      "first_fired": "16:17:37",
+      "severity": 3,
+      "targets": [
+        "azure-openai"
+      ],
+      "action_group_notified": true,
+      "exercise": {
+        "fired": true,
+        "seconds": 13,
+        "target": "azure-openai",
+        "detail": "429 rate 11%"
+      }
+    },
+    {
+      "rule": "guardrail_spike",
+      "title": "Guardrail spike",
+      "fired_today": 1,
+      "first_fired": "15:53:47",
+      "severity": 3,
+      "targets": [
+        "agents"
+      ],
+      "action_group_notified": true,
+      "exercise": null
+    },
+    {
+      "rule": "suspicious_access",
+      "title": "Suspicious access",
+      "fired_today": 2,
+      "first_fired": "16:08:31",
+      "severity": 2,
+      "targets": [
+        "127.0.0.1",
+        "203.0.113.50"
+      ],
+      "action_group_notified": true,
+      "exercise": null
+    },
+    {
+      "rule": "token_budget",
+      "title": "Token or cost budget",
+      "fired_today": 1,
+      "first_fired": "16:18:38",
+      "severity": 3,
+      "targets": [
+        "agents"
+      ],
+      "action_group_notified": true,
+      "exercise": {
+        "fired": true,
+        "seconds": 56,
+        "target": "agents",
+        "detail": "46294 tokens today (4629% of budget)"
+      }
+    }
+  ],
+  "all_fired": true
+}

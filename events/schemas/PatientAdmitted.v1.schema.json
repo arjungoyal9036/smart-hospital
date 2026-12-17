@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "PatientAdmitted.v1.schema.json",
+  "title": "PatientAdmitted (v1) data",
+  "description": "A patient was allocated a bed (inpatient stay starts).",
+  "x-producer": "bed-ward-service",
+  "x-topic": "bed-events",
+  "x-consumers": [
+    "billing-service",
+    "emr-service",
+    "notification-service",
+    "operations-agent"
+  ],
+  "type": "object",
+  "required": [
+    "admission_id",
+    "bed_id",
+    "patient_id",
+    "ward"
+  ],
+  "properties": {
+    "admission_id": {
+      "type": "string",
+      "pattern": "^AD-"
+    },
+    "bed_id": {
+      "type": "string"
+    },
+    "ward": {
+      "type": "string"
+    },
+    "patient_id": {
+      "type": "string",
+      "pattern": "^P-"
+    },
+    "doctor_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "department": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

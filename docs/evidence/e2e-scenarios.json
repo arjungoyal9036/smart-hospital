@@ -1,0 +1,43 @@
+{
+  "scenario_1": {
+    "result": {
+      "appointment_id": "A-3016E8",
+      "correlation_id": "c-16b5ec4d145d"
+    },
+    "status": "passed",
+    "seconds": 2.6
+  },
+  "scenario_2": {
+    "result": {
+      "patient_id": "P-2AD8B9",
+      "invoice_id": "INV-A3430C",
+      "encounter_id": "E-884F32"
+    },
+    "status": "passed",
+    "seconds": 4.7
+  },
+  "scenario_3": {
+    "result": {
+      "alert_id": "CA-E29342",
+      "approval_id": "apr-lab_explanation-EX-57B435"
+    },
+    "status": "passed",
+    "seconds": 1.8
+  },
+  "scenario_4": {
+    "result": {
+      "admission_id": "AD-B2C8AA",
+      "invoice_id": "INV-B98DDE"
+    },
+    "status": "passed",
+    "seconds": 4.6
+  },
+  "scenario_5": {
+    "result": {
+      "figures": 8,
+      "surge": false
+    },
+    "status": "passed",
+    "seconds": 15.2
+  }
+}

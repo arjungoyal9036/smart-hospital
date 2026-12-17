@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "CriticalLabValueDetected.v1.schema.json",
+  "title": "CriticalLabValueDetected (v1) data",
+  "description": "A result is outside the critical range; the Lab Results Agent pages the doctor.",
+  "x-producer": "lab-service",
+  "x-topic": "lab-events",
+  "x-consumers": [
+    "lab-results-agent",
+    "notification-service"
+  ],
+  "type": "object",
+  "required": [
+    "alert_id",
+    "doctor_id",
+    "flag",
+    "order_id",
+    "patient_id",
+    "test",
+    "value"
+  ],
+  "properties": {
+    "order_id": {
+      "type": "string",
+      "pattern": "^LO-"
+    },
+    "alert_id": {
+      "type": "string",
+      "pattern": "^CA-"
+    },
+    "test": {
+      "type": "string"
+    },
+    "value": {
+      "type": "number"
+    },
+    "flag": {
+      "enum": [
+        "critical_low",
+        "critical_high"
+      ]
+    },
+    "doctor_id": {
+      "type": "string"
+    },
+    "patient_id": {
+      "type": "string",
+      "pattern": "^P-"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "result_ref": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

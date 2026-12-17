@@ -1,0 +1,96 @@
+{
+  "scenario": 3,
+  "name": "Wrong model deployment for the Concierge Agent",
+  "rule": "agent_failures",
+  "alert": "Agent failures",
+  "alert_target": "agents",
+  "mttd_s": 14,
+  "mttr_s": 15,
+  "alert_resolved_s": 96,
+  "passed": true,
+  "verified": true,
+  "evidence": {
+    "llm_errors": [
+      {
+        "ts": "2026-12-17T10:37:02.817Z",
+        "service": "concierge-agent",
+        "event": "llm.error",
+        "trace_id": "54ba454bb0f2c18e640f3c5cb0ed44c2",
+        "correlation_id": "c-7d2738b70d04",
+        "error_code": "CONFIG_ERROR",
+        "code": "404"
+      },
+      {
+        "ts": "2026-12-17T10:37:01.970Z",
+        "service": "concierge-agent",
+        "event": "llm.error",
+        "trace_id": "bc650a2f9bdb9e4129eec04cc958f537",
+        "correlation_id": "c-9217d801d562",
+        "error_code": "CONFIG_ERROR",
+        "code": "404"
+      },
+      {
+        "ts": "2026-12-17T10:37:01.845Z",
+        "service": "triage-agent",
+        "event": "llm.error",
+        "trace_id": "0ba03b7f8514dfb57932a02417ed9ab8",
+        "correlation_id": "c-24e5121d2eb1",
+        "error_code": "CONFIG_ERROR",
+        "code": "404"
+      },
+      {
+        "ts": "2026-12-17T10:37:01.720Z",
+        "service": "triage-agent",
+        "event": "llm.error",
+        "trace_id": "f537b4f24c9e41c997e1e1d72c7ad273",
+        "correlation_id": "c-5b8b59f78001",
+        "error_code": "CONFIG_ERROR",
+        "code": "404"
+      },
+      {
+        "ts": "2026-12-17T10:36:56.863Z",
+        "service": "concierge-agent",
+        "event": "llm.error",
+        "trace_id": "b7d583426075bcc1a2c25d4ce6e4f426",
+        "correlation_id": "c-2034e37b1f3a",
+        "error_code": "CONFIG_ERROR",
+        "code": "404"
+      },
+      {
+        "ts": "2026-12-17T10:36:56.738Z",
+        "service": "triage-agent",
+        "event": "llm.error",
+        "trace_id": "3f55696eb19765eb36c7aaf33d2df91f",
+        "correlation_id": "c-43a7637e4dc8",
+        "error_code": "CONFIG_ERROR",
+        "code": "404"
+      }
+    ],
+    "config_change": [
+      {
+        "ts": "2026-12-17T10:36:48.599Z",
+        "service": "triage-agent",
+        "event": "config.changed",
+        "trace_id": "af3f806180245380cdd4a63358fb82cf",
+        "correlation_id": "c-a89735ceabee"
+      },
+      {
+        "ts": "2026-12-17T10:36:48.512Z",
+        "service": "concierge-agent",
+        "event": "config.changed",
+        "trace_id": "72577bae6e455740b6d47db13f93bd94",
+        "correlation_id": "c-b6262a9b520f"
+      }
+    ],
+    "patient_sees": "Sorry, the assistant is temporarily unavailable. Your request was not lost - please try again in a minute or contact the front desk. (Reference: c-7d2738b70d04)",
+    "failing_traces": [
+      "bc650a2f9bdb9e4129eec04cc958f537",
+      "0ba03b7f8514dfb57932a02417ed9ab8",
+      "f537b4f24c9e41c997e1e1d72c7ad273",
+      "b7d583426075bcc1a2c25d4ce6e4f426",
+      "3f55696eb19765eb36c7aaf33d2df91f"
+    ]
+  },
+  "window_scale": 0.3,
+  "at": "2026-12-17T16:08:24"
+}

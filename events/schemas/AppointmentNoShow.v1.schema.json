@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "AppointmentNoShow.v1.schema.json",
+  "title": "AppointmentNoShow (v1) data",
+  "description": "A booked patient did not arrive.",
+  "x-producer": "appointment-service",
+  "x-topic": "appointment-events",
+  "x-consumers": [
+    "operations-agent"
+  ],
+  "type": "object",
+  "required": [
+    "appointment_id",
+    "department"
+  ],
+  "properties": {
+    "appointment_id": {
+      "type": "string",
+      "pattern": "^A-"
+    },
+    "department": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

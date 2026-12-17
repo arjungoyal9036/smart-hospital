@@ -1,0 +1,58 @@
+# Local OpenTelemetry Collector.
+# Services export OTLP here (OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317).
+# Telemetry is printed by the debug exporter and forwarded (OTLP/HTTP) to the local
+# telemetry service (devplatform.telemetry) which backs the local dashboards/drills.
+# In Azure this collector is not used: services export straight to Application Insights.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+  batch:
+    timeout: 5s
+    send_batch_size: 512
+  # Defence in depth for spec 7.12: strip attributes that must never leave a service.
+  attributes/scrub:
+    actions:
+      - { key: patient_name, action: delete }
+      - { key: phone, action: delete }
+      - { key: email, action: delete }
+      - { key: address, action: delete }
+      - { key: insurance_id, action: delete }
+      - { key: http.request.header.authorization, action: delete }
+      - { key: db.statement, action: delete }
+
+exporters:
+  debug:
+    verbosity: basic
+  otlphttp/telemetry:
+    endpoint: http://telemetry:8000/otlp
+    tls:
+      insecure: true
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+service:
+  extensions: [health_check]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes/scrub, batch]
+      exporters: [debug, otlphttp/telemetry]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [debug, otlphttp/telemetry]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes/scrub, batch]
+      exporters: [debug, otlphttp/telemetry]

@@ -1,0 +1,30 @@
+.env
+.env.*
+!.env.example
+# local runtime data (SQLite databases, logs, blobs) - SH_DATA_DIR
+.data/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Node / front-end tooling
+node_modules/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "AppointmentRescheduled.v1.schema.json",
+  "title": "AppointmentRescheduled (v1) data",
+  "description": "An appointment moved to another slot.",
+  "x-producer": "appointment-service",
+  "x-topic": "appointment-events",
+  "x-consumers": [
+    "doctor-staff-service",
+    "notification-service"
+  ],
+  "type": "object",
+  "required": [
+    "appointment_id",
+    "previous_slot_id",
+    "slot",
+    "slot_id"
+  ],
+  "properties": {
+    "appointment_id": {
+      "type": "string",
+      "pattern": "^A-"
+    },
+    "slot": {
+      "type": "string"
+    },
+    "slot_id": {
+      "type": "string"
+    },
+    "previous_slot_id": {
+      "type": "string"
+    },
+    "doctor_id": {
+      "type": "string"
+    },
+    "previous_slot": {
+      "type": "string"
+    },
+    "department": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

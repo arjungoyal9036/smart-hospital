@@ -1,0 +1,796 @@
+[
+  {
+    "id": "P-1001",
+    "first_name": "Asha",
+    "last_name": "Verma",
+    "dob": "1954-12-21",
+    "sex": "F",
+    "phone": "+91-90000-10000",
+    "email": "zoya.bose0@example.test",
+    "address": "193 Synthetic Street, Demo City",
+    "insurance_id": "INS-482913",
+    "insurer": "MockCare Health",
+    "allergies": [
+      "penicillin"
+    ],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1002",
+    "first_name": "Rohan",
+    "last_name": "Mehta",
+    "dob": "1960-12-27",
+    "sex": "M",
+    "phone": "+91-90000-10001",
+    "email": "aarav.mehta1@example.test",
+    "address": "154 Synthetic Street, Demo City",
+    "insurance_id": null,
+    "insurer": null,
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "sms"
+  },
+  {
+    "id": "P-1003",
+    "first_name": "Leela",
+    "last_name": "Reddy",
+    "dob": "2012-10-19",
+    "sex": "F",
+    "phone": "+91-90000-10002",
+    "email": "leela.reddy2@example.test",
+    "address": "121 Synthetic Street, Demo City",
+    "insurance_id": "INS-311783",
+    "insurer": "Demo Assure",
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1004",
+    "first_name": "Varun",
+    "last_name": "Kulkarni",
+    "dob": "1983-06-16",
+    "sex": "F",
+    "phone": "+91-90000-10003",
+    "email": "varun.kulkarni3@example.test",
+    "address": "142 Synthetic Street, Demo City",
+    "insurance_id": null,
+    "insurer": null,
+    "allergies": [
+      "penicillin"
+    ],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1005",
+    "first_name": "Arjun",
+    "last_name": "Rao",
+    "dob": "1962-09-25",
+    "sex": "M",
+    "phone": "+91-90000-10004",
+    "email": "arjun.rao4@example.test",
+    "address": "51 Synthetic Street, Demo City",
+    "insurance_id": null,
+    "insurer": null,
+    "allergies": [
+      "sulfonamide"
+    ],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "sms"
+  },
+  {
+    "id": "P-1006",
+    "first_name": "Aarav",
+    "last_name": "Banerjee",
+    "dob": "1972-01-28",
+    "sex": "M",
+    "phone": "+91-90000-10005",
+    "email": "aarav.banerjee5@example.test",
+    "address": "98 Synthetic Street, Demo City",
+    "insurance_id": "INS-392974",
+    "insurer": "Demo Assure",
+    "allergies": [
+      "nsaid"
+    ],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "sms"
+  },
+  {
+    "id": "P-1007",
+    "first_name": "Kiran",
+    "last_name": "Verma",
+    "dob": "1984-02-16",
+    "sex": "M",
+    "phone": "+91-90000-10006",
+    "email": "kiran.verma6@example.test",
+    "address": "123 Synthetic Street, Demo City",
+    "insurance_id": null,
+    "insurer": null,
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1008",
+    "first_name": "Saanvi",
+    "last_name": "Pillai",
+    "dob": "1986-12-20",
+    "sex": "F",
+    "phone": "+91-90000-10007",
+    "email": "saanvi.pillai7@example.test",
+    "address": "118 Synthetic Street, Demo City",
+    "insurance_id": null,
+    "insurer": null,
+    "allergies": [
+      "macrolide"
+    ],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1009",
+    "first_name": "Meera",
+    "last_name": "Patel",
+    "dob": "1959-03-04",
+    "sex": "M",
+    "phone": "+91-90000-10008",
+    "email": "meera.patel8@example.test",
+    "address": "20 Synthetic Street, Demo City",
+    "insurance_id": "INS-830090",
+    "insurer": "MockCare Health",
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1010",
+    "first_name": "Zoya",
+    "last_name": "Rao",
+    "dob": "2008-11-22",
+    "sex": "F",
+    "phone": "+91-90000-10009",
+    "email": "zoya.rao9@example.test",
+    "address": "15 Synthetic Street, Demo City",
+    "insurance_id": "INS-429149",
+    "insurer": "Demo Assure",
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1011",
+    "first_name": "Nikhil",
+    "last_name": "Sethi",
+    "dob": "1968-12-13",
+    "sex": "M",
+    "phone": "+91-90000-10010",
+    "email": "nikhil.sethi10@example.test",
+    "address": "84 Synthetic Street, Demo City",
+    "insurance_id": null,
+    "insurer": null,
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1012",
+    "first_name": "Saanvi",
+    "last_name": "Menon",
+    "dob": "2016-09-06",
+    "sex": "F",
+    "phone": "+91-90000-10011",
+    "email": "saanvi.menon11@example.test",
+    "address": "7 Synthetic Street, Demo City",
+    "insurance_id": null,
+    "insurer": null,
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "sms"
+  },
+  {
+    "id": "P-1013",
+    "first_name": "Samir",
+    "last_name": "Patel",
+    "dob": "1986-08-17",
+    "sex": "F",
+    "phone": "+91-90000-10012",
+    "email": "samir.patel12@example.test",
+    "address": "50 Synthetic Street, Demo City",
+    "insurance_id": "INS-118972",
+    "insurer": "Demo Assure",
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": false
+    },
+    "preferred_channel": "sms"
+  },
+  {
+    "id": "P-1014",
+    "first_name": "Diya",
+    "last_name": "Kulkarni",
+    "dob": "1965-04-11",
+    "sex": "M",
+    "phone": "+91-90000-10013",
+    "email": "diya.kulkarni13@example.test",
+    "address": "143 Synthetic Street, Demo City",
+    "insurance_id": null,
+    "insurer": null,
+    "allergies": [
+      "penicillin"
+    ],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "sms"
+  },
+  {
+    "id": "P-1015",
+    "first_name": "Omar",
+    "last_name": "Pillai",
+    "dob": "1992-07-24",
+    "sex": "F",
+    "phone": "+91-90000-10014",
+    "email": "omar.pillai14@example.test",
+    "address": "199 Synthetic Street, Demo City",
+    "insurance_id": "INS-919011",
+    "insurer": "Demo Assure",
+    "allergies": [
+      "sulfonamide"
+    ],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "sms"
+  },
+  {
+    "id": "P-1016",
+    "first_name": "Priya",
+    "last_name": "Mehta",
+    "dob": "1993-05-06",
+    "sex": "F",
+    "phone": "+91-90000-10015",
+    "email": "priya.mehta15@example.test",
+    "address": "175 Synthetic Street, Demo City",
+    "insurance_id": "INS-975003",
+    "insurer": "Demo Assure",
+    "allergies": [
+      "nsaid"
+    ],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "sms"
+  },
+  {
+    "id": "P-1017",
+    "first_name": "Mira",
+    "last_name": "Khanna",
+    "dob": "1997-12-26",
+    "sex": "F",
+    "phone": "+91-90000-10016",
+    "email": "mira.khanna16@example.test",
+    "address": "127 Synthetic Street, Demo City",
+    "insurance_id": "INS-515944",
+    "insurer": "MockCare Health",
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1018",
+    "first_name": "Diya",
+    "last_name": "Bose",
+    "dob": "1971-09-18",
+    "sex": "M",
+    "phone": "+91-90000-10017",
+    "email": "diya.bose17@example.test",
+    "address": "3 Synthetic Street, Demo City",
+    "insurance_id": "INS-402062",
+    "insurer": "MockCare Health",
+    "allergies": [
+      "macrolide"
+    ],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1019",
+    "first_name": "Rohan",
+    "last_name": "Mehta",
+    "dob": "1979-03-01",
+    "sex": "F",
+    "phone": "+91-90000-10018",
+    "email": "rohan.mehta18@example.test",
+    "address": "15 Synthetic Street, Demo City",
+    "insurance_id": "INS-127663",
+    "insurer": "MockCare Health",
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1020",
+    "first_name": "Neel",
+    "last_name": "Reddy",
+    "dob": "1952-11-23",
+    "sex": "F",
+    "phone": "+91-90000-10019",
+    "email": "neel.reddy19@example.test",
+    "address": "142 Synthetic Street, Demo City",
+    "insurance_id": "INS-492614",
+    "insurer": "MockCare Health",
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1021",
+    "first_name": "Isha",
+    "last_name": "Das",
+    "dob": "2000-09-06",
+    "sex": "M",
+    "phone": "+91-90000-10020",
+    "email": "isha.das20@example.test",
+    "address": "135 Synthetic Street, Demo City",
+    "insurance_id": "INS-869204",
+    "insurer": "Demo Assure",
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "sms"
+  },
+  {
+    "id": "P-1022",
+    "first_name": "Tara",
+    "last_name": "Mehta",
+    "dob": "1978-10-17",
+    "sex": "F",
+    "phone": "+91-90000-10021",
+    "email": "tara.mehta21@example.test",
+    "address": "113 Synthetic Street, Demo City",
+    "insurance_id": null,
+    "insurer": null,
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1023",
+    "first_name": "Tara",
+    "last_name": "Shah",
+    "dob": "1956-11-15",
+    "sex": "M",
+    "phone": "+91-90000-10022",
+    "email": "tara.shah22@example.test",
+    "address": "22 Synthetic Street, Demo City",
+    "insurance_id": "INS-923471",
+    "insurer": "MockCare Health",
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "sms"
+  },
+  {
+    "id": "P-1024",
+    "first_name": "Meera",
+    "last_name": "Banerjee",
+    "dob": "1952-10-27",
+    "sex": "M",
+    "phone": "+91-90000-10023",
+    "email": "meera.banerjee23@example.test",
+    "address": "96 Synthetic Street, Demo City",
+    "insurance_id": "INS-718519",
+    "insurer": "Demo Assure",
+    "allergies": [
+      "penicillin"
+    ],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1025",
+    "first_name": "Farhan",
+    "last_name": "Kapoor",
+    "dob": "2002-06-24",
+    "sex": "F",
+    "phone": "+91-90000-10024",
+    "email": "farhan.kapoor24@example.test",
+    "address": "172 Synthetic Street, Demo City",
+    "insurance_id": null,
+    "insurer": null,
+    "allergies": [
+      "sulfonamide"
+    ],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "sms"
+  },
+  {
+    "id": "P-1026",
+    "first_name": "Tara",
+    "last_name": "Kapoor",
+    "dob": "1954-02-06",
+    "sex": "F",
+    "phone": "+91-90000-10025",
+    "email": "tara.kapoor25@example.test",
+    "address": "167 Synthetic Street, Demo City",
+    "insurance_id": "INS-969154",
+    "insurer": "Demo Assure",
+    "allergies": [
+      "nsaid"
+    ],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1027",
+    "first_name": "Arjun",
+    "last_name": "Shah",
+    "dob": "2001-08-18",
+    "sex": "M",
+    "phone": "+91-90000-10026",
+    "email": "arjun.shah26@example.test",
+    "address": "30 Synthetic Street, Demo City",
+    "insurance_id": null,
+    "insurer": null,
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "sms"
+  },
+  {
+    "id": "P-1028",
+    "first_name": "Kabir",
+    "last_name": "Das",
+    "dob": "1993-11-07",
+    "sex": "M",
+    "phone": "+91-90000-10027",
+    "email": "kabir.das27@example.test",
+    "address": "93 Synthetic Street, Demo City",
+    "insurance_id": "INS-605085",
+    "insurer": "Demo Assure",
+    "allergies": [
+      "macrolide"
+    ],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1029",
+    "first_name": "Isha",
+    "last_name": "Iyer",
+    "dob": "2007-08-13",
+    "sex": "F",
+    "phone": "+91-90000-10028",
+    "email": "isha.iyer28@example.test",
+    "address": "105 Synthetic Street, Demo City",
+    "insurance_id": "INS-842048",
+    "insurer": "MockCare Health",
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1030",
+    "first_name": "Tara",
+    "last_name": "Mehta",
+    "dob": "1955-12-14",
+    "sex": "F",
+    "phone": "+91-90000-10029",
+    "email": "tara.mehta29@example.test",
+    "address": "36 Synthetic Street, Demo City",
+    "insurance_id": null,
+    "insurer": null,
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "sms"
+  },
+  {
+    "id": "P-1031",
+    "first_name": "Riya",
+    "last_name": "Kulkarni",
+    "dob": "2016-01-25",
+    "sex": "M",
+    "phone": "+91-90000-10030",
+    "email": "riya.kulkarni30@example.test",
+    "address": "192 Synthetic Street, Demo City",
+    "insurance_id": null,
+    "insurer": null,
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "sms"
+  },
+  {
+    "id": "P-1032",
+    "first_name": "Sana",
+    "last_name": "Joshi",
+    "dob": "2014-08-15",
+    "sex": "F",
+    "phone": "+91-90000-10031",
+    "email": "sana.joshi31@example.test",
+    "address": "108 Synthetic Street, Demo City",
+    "insurance_id": "INS-281706",
+    "insurer": "MockCare Health",
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "sms"
+  },
+  {
+    "id": "P-1033",
+    "first_name": "Meera",
+    "last_name": "Patel",
+    "dob": "1953-05-25",
+    "sex": "F",
+    "phone": "+91-90000-10032",
+    "email": "meera.patel32@example.test",
+    "address": "40 Synthetic Street, Demo City",
+    "insurance_id": "INS-216886",
+    "insurer": "MockCare Health",
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "sms"
+  },
+  {
+    "id": "P-1034",
+    "first_name": "Priya",
+    "last_name": "Iyer",
+    "dob": "1972-09-09",
+    "sex": "F",
+    "phone": "+91-90000-10033",
+    "email": "priya.iyer33@example.test",
+    "address": "84 Synthetic Street, Demo City",
+    "insurance_id": "INS-177645",
+    "insurer": "MockCare Health",
+    "allergies": [
+      "penicillin"
+    ],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "sms"
+  },
+  {
+    "id": "P-1035",
+    "first_name": "Dev",
+    "last_name": "Khanna",
+    "dob": "1973-06-20",
+    "sex": "F",
+    "phone": "+91-90000-10034",
+    "email": "dev.khanna34@example.test",
+    "address": "110 Synthetic Street, Demo City",
+    "insurance_id": "INS-677658",
+    "insurer": "MockCare Health",
+    "allergies": [
+      "sulfonamide"
+    ],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1036",
+    "first_name": "Neel",
+    "last_name": "Nair",
+    "dob": "1957-03-25",
+    "sex": "F",
+    "phone": "+91-90000-10035",
+    "email": "neel.nair35@example.test",
+    "address": "169 Synthetic Street, Demo City",
+    "insurance_id": null,
+    "insurer": null,
+    "allergies": [
+      "nsaid"
+    ],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "sms"
+  },
+  {
+    "id": "P-1037",
+    "first_name": "Omar",
+    "last_name": "Nair",
+    "dob": "2010-07-28",
+    "sex": "M",
+    "phone": "+91-90000-10036",
+    "email": "omar.nair36@example.test",
+    "address": "10 Synthetic Street, Demo City",
+    "insurance_id": "INS-703051",
+    "insurer": "Demo Assure",
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1038",
+    "first_name": "Rahul",
+    "last_name": "Iyer",
+    "dob": "1961-04-17",
+    "sex": "F",
+    "phone": "+91-90000-10037",
+    "email": "rahul.iyer37@example.test",
+    "address": "116 Synthetic Street, Demo City",
+    "insurance_id": "INS-621890",
+    "insurer": "MockCare Health",
+    "allergies": [
+      "macrolide"
+    ],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "email"
+  },
+  {
+    "id": "P-1039",
+    "first_name": "Ishaan",
+    "last_name": "Joshi",
+    "dob": "1951-06-10",
+    "sex": "F",
+    "phone": "+91-90000-10038",
+    "email": "ishaan.joshi38@example.test",
+    "address": "92 Synthetic Street, Demo City",
+    "insurance_id": "INS-490395",
+    "insurer": "Demo Assure",
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": true
+    },
+    "preferred_channel": "sms"
+  },
+  {
+    "id": "P-1040",
+    "first_name": "Sana",
+    "last_name": "Nair",
+    "dob": "1988-07-26",
+    "sex": "F",
+    "phone": "+91-90000-10039",
+    "email": "sana.nair39@example.test",
+    "address": "76 Synthetic Street, Demo City",
+    "insurance_id": "INS-778877",
+    "insurer": "MockCare Health",
+    "allergies": [],
+    "consent": {
+      "treatment": true,
+      "data_processing": true,
+      "reminders": false
+    },
+    "preferred_channel": "email"
+  }
+]

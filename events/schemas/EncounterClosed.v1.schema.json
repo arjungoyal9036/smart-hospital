@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "EncounterClosed.v1.schema.json",
+  "title": "EncounterClosed (v1) data",
+  "description": "The consultation ended; billing raises consultation charges.",
+  "x-producer": "emr-service",
+  "x-topic": "emr-events",
+  "x-consumers": [
+    "billing-service"
+  ],
+  "type": "object",
+  "required": [
+    "encounter_id",
+    "patient_id",
+    "services"
+  ],
+  "properties": {
+    "encounter_id": {
+      "type": "string",
+      "pattern": "^E-"
+    },
+    "patient_id": {
+      "type": "string",
+      "pattern": "^P-"
+    },
+    "services": {
+      "type": "array"
+    },
+    "department": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "doctor_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "admission_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

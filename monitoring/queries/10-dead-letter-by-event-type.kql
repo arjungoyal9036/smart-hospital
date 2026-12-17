@@ -1,0 +1,15 @@
+// Title: Dead-lettered events by event type and consumer
+// Purpose: Which event types and consuming services are dead-lettering (app metric + dead-letter logs with error codes).
+let m = AppMetrics
+    | where TimeGenerated > ago(24h) and Name == 'sh.events.dead_lettered'
+    | summarize dead_lettered = sum(Sum) by event_type = tostring(Properties.event_type),
+                service = coalesce(tostring(Properties.service), AppRoleName);
+let l = AppTraces
+    | where TimeGenerated > ago(24h) and Message has 'event.dead_lettered'
+    | summarize last_seen = max(TimeGenerated), error_codes = make_set(tostring(Properties.error_code), 5)
+              by event_type = tostring(Properties.event_type), service = AppRoleName;
+m
+| join kind=fullouter l on event_type, service
+| project event_type = coalesce(event_type, event_type1), service = coalesce(service, service1),
+          dead_lettered = coalesce(dead_lettered, 0.0), last_seen, error_codes
+| order by dead_lettered desc

@@ -1,0 +1,348 @@
+# Smart Hospital Platform - local development stack (synthetic data only).
+#   cp .env.example .env && docker compose up --build
+# Gateway (API + web UI): http://localhost:8000
+# Local stand-ins: `broker` replaces Azure Service Bus, `telemetry` + `otel-collector` replace App Insights.
+name: smart-hospital
+
+x-common-env: &common-env
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  EVENT_BUS: local
+  BROKER_URL: http://broker:8000
+  TELEMETRY_URL: http://telemetry:8000
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+  JWT_ISSUER: citycare-identity
+  JWT_AUDIENCE: smart-hospital
+  PATIENT_REF_HMAC_KEY: ${PATIENT_REF_HMAC_KEY:?set PATIENT_REF_HMAC_KEY in .env}
+  IDENTITY_URL: http://identity-service:8000
+  PATIENT_URL: http://patient-service:8000
+  DOCTOR_STAFF_URL: http://doctor-staff-service:8000
+  APPOINTMENT_URL: http://appointment-service:8000
+  EMR_URL: http://emr-service:8000
+  LAB_URL: http://lab-service:8000
+  PHARMACY_URL: http://pharmacy-service:8000
+  BILLING_URL: http://billing-service:8000
+  BED_WARD_URL: http://bed-ward-service:8000
+  NOTIFICATION_URL: http://notification-service:8000
+  MCP_URL: http://mcp-servers:8000
+  A2A_ORCHESTRATOR_URL: http://orchestrator-agent:8000
+  A2A_CONCIERGE_URL: http://concierge-agent:8000
+  A2A_TRIAGE_URL: http://triage-agent:8000
+  A2A_CLINICAL_DOCS_URL: http://clinical-docs-agent:8000
+  A2A_LAB_RESULTS_URL: http://lab-results-agent:8000
+  A2A_PHARMACY_SAFETY_URL: http://pharmacy-safety-agent:8000
+  A2A_BILLING_INSURANCE_URL: http://billing-insurance-agent:8000
+  A2A_OPERATIONS_URL: http://operations-agent:8000
+
+x-ai-env: &ai-env
+  AOAI_ENDPOINT: ${AOAI_ENDPOINT:-}
+  CHAT_DEPLOYMENT: ${CHAT_DEPLOYMENT:-chat}
+  EMBED_DEPLOYMENT: ${EMBED_DEPLOYMENT:-embed}
+  SEARCH_ENDPOINT: ${SEARCH_ENDPOINT:-}
+  SEARCH_INDEX: ${SEARCH_INDEX:-kb-smarthospital}
+  FOUNDRY_PROJECT_ENDPOINT: ${FOUNDRY_PROJECT_ENDPOINT:-}
+  FOUNDRY_AGENT_ID: ${FOUNDRY_AGENT_ID:-}
+  MAX_TOKENS_PER_REQUEST: ${MAX_TOKENS_PER_REQUEST:-2000}
+  DAILY_TOKEN_BUDGET: ${DAILY_TOKEN_BUDGET:-200000}
+  APPROVAL_TIMEOUT_MIN: ${APPROVAL_TIMEOUT_MIN:-15}
+
+x-healthcheck: &healthcheck
+  test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status == 200 else 1)"]
+  interval: 15s
+  timeout: 5s
+  retries: 5
+  start_period: 20s
+
+x-app: &app
+  restart: unless-stopped
+  healthcheck: *healthcheck
+  security_opt: ["no-new-privileges:true"]
+  depends_on: &app-deps
+    postgres: { condition: service_healthy }
+    broker: { condition: service_healthy }
+    telemetry: { condition: service_started }
+    otel-collector: { condition: service_started }
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?set PG_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/local/init-databases.sql:/docker-entrypoint-initdb.d/01-init-databases.sql:ro
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  broker:
+    build: { context: ., dockerfile: devplatform/Dockerfile }
+    image: smart-hospital/devplatform:local
+    command: ["uvicorn", "devplatform.broker.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    restart: unless-stopped
+    environment:
+      SERVICE_NAME: broker
+      OTEL_SERVICE_NAME: broker
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      TELEMETRY_URL: http://telemetry:8000
+    healthcheck: *healthcheck
+
+  telemetry:
+    build: { context: ., dockerfile: devplatform/Dockerfile }   # same image as broker, different module
+    image: smart-hospital/devplatform:local
+    command: ["uvicorn", "devplatform.telemetry.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    restart: unless-stopped
+    environment:
+      SERVICE_NAME: telemetry
+      OTEL_SERVICE_NAME: telemetry
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports: ["8100:8000"]   # local dashboards / drill evidence
+    healthcheck: *healthcheck
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.111.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./infra/local/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+    ports: ["4317:4317", "4318:4318"]
+    depends_on: [telemetry]
+
+  identity-service:
+    <<: *app
+    build: { context: ., dockerfile: services/identity/Dockerfile }
+    image: smart-hospital/identity-service:local
+    environment:
+      <<: [*common-env]
+      SERVICE_NAME: identity-service
+      OTEL_SERVICE_NAME: identity-service
+      DATABASE_URL: postgresql+psycopg://postgres:${PG_PASSWORD}@postgres:5432/identity
+
+  patient-service:
+    <<: *app
+    build: { context: ., dockerfile: services/patient/Dockerfile }
+    image: smart-hospital/patient-service:local
+    environment:
+      <<: [*common-env]
+      SERVICE_NAME: patient-service
+      OTEL_SERVICE_NAME: patient-service
+      DATABASE_URL: postgresql+psycopg://postgres:${PG_PASSWORD}@postgres:5432/patient
+
+  doctor-staff-service:
+    <<: *app
+    build: { context: ., dockerfile: services/doctor_staff/Dockerfile }
+    image: smart-hospital/doctor-staff-service:local
+    environment:
+      <<: [*common-env]
+      SERVICE_NAME: doctor-staff-service
+      OTEL_SERVICE_NAME: doctor-staff-service
+      DATABASE_URL: postgresql+psycopg://postgres:${PG_PASSWORD}@postgres:5432/doctor_staff
+
+  appointment-service:
+    <<: *app
+    build: { context: ., dockerfile: services/appointment/Dockerfile }
+    image: smart-hospital/appointment-service:local
+    environment:
+      <<: [*common-env]
+      SERVICE_NAME: appointment-service
+      OTEL_SERVICE_NAME: appointment-service
+      DATABASE_URL: postgresql+psycopg://postgres:${PG_PASSWORD}@postgres:5432/appointment
+
+  emr-service:
+    <<: *app
+    build: { context: ., dockerfile: services/emr/Dockerfile }
+    image: smart-hospital/emr-service:local
+    environment:
+      <<: [*common-env]
+      SERVICE_NAME: emr-service
+      OTEL_SERVICE_NAME: emr-service
+      DATABASE_URL: postgresql+psycopg://postgres:${PG_PASSWORD}@postgres:5432/emr
+
+  lab-service:
+    <<: *app
+    build: { context: ., dockerfile: services/lab/Dockerfile }
+    image: smart-hospital/lab-service:local
+    environment:
+      <<: [*common-env]
+      SERVICE_NAME: lab-service
+      OTEL_SERVICE_NAME: lab-service
+      DATABASE_URL: postgresql+psycopg://postgres:${PG_PASSWORD}@postgres:5432/lab
+
+  pharmacy-service:
+    <<: *app
+    build: { context: ., dockerfile: services/pharmacy/Dockerfile }
+    image: smart-hospital/pharmacy-service:local
+    environment:
+      <<: [*common-env]
+      SERVICE_NAME: pharmacy-service
+      OTEL_SERVICE_NAME: pharmacy-service
+      DATABASE_URL: postgresql+psycopg://postgres:${PG_PASSWORD}@postgres:5432/pharmacy
+
+  billing-service:
+    <<: *app
+    build: { context: ., dockerfile: services/billing/Dockerfile }
+    image: smart-hospital/billing-service:local
+    environment:
+      <<: [*common-env]
+      SERVICE_NAME: billing-service
+      OTEL_SERVICE_NAME: billing-service
+      DATABASE_URL: postgresql+psycopg://postgres:${PG_PASSWORD}@postgres:5432/billing
+
+  bed-ward-service:
+    <<: *app
+    build: { context: ., dockerfile: services/bed_ward/Dockerfile }
+    image: smart-hospital/bed-ward-service:local
+    environment:
+      <<: [*common-env]
+      SERVICE_NAME: bed-ward-service
+      OTEL_SERVICE_NAME: bed-ward-service
+      DATABASE_URL: postgresql+psycopg://postgres:${PG_PASSWORD}@postgres:5432/bed_ward
+
+  notification-service:
+    <<: *app
+    build: { context: ., dockerfile: services/notification/Dockerfile }
+    image: smart-hospital/notification-service:local
+    environment:
+      <<: [*common-env]
+      SERVICE_NAME: notification-service
+      OTEL_SERVICE_NAME: notification-service
+      DATABASE_URL: postgresql+psycopg://postgres:${PG_PASSWORD}@postgres:5432/notification
+
+  mcp-servers:
+    <<: *app
+    build: { context: ., dockerfile: agents/mcp_servers/Dockerfile }
+    image: smart-hospital/mcp-servers:local
+    environment:
+      <<: [*common-env, *ai-env]
+      SERVICE_NAME: mcp-servers
+      OTEL_SERVICE_NAME: mcp-servers
+    depends_on:
+      <<: *app-deps
+      appointment-service: { condition: service_healthy }
+      doctor-staff-service: { condition: service_healthy }
+
+  orchestrator-agent:
+    <<: *app
+    build: { context: ., dockerfile: agents/orchestrator/Dockerfile }
+    image: smart-hospital/orchestrator-agent:local
+    environment:
+      <<: [*common-env, *ai-env]
+      SERVICE_NAME: orchestrator-agent
+      OTEL_SERVICE_NAME: orchestrator-agent
+      DATABASE_URL: postgresql+psycopg://postgres:${PG_PASSWORD}@postgres:5432/agents
+    depends_on:
+      <<: *app-deps
+      mcp-servers: { condition: service_healthy }
+
+  concierge-agent:
+    <<: *app
+    build: { context: ., dockerfile: agents/concierge/Dockerfile }
+    image: smart-hospital/concierge-agent:local
+    environment:
+      <<: [*common-env, *ai-env]
+      SERVICE_NAME: concierge-agent
+      OTEL_SERVICE_NAME: concierge-agent
+      DATABASE_URL: postgresql+psycopg://postgres:${PG_PASSWORD}@postgres:5432/agents
+    depends_on:
+      <<: *app-deps
+      mcp-servers: { condition: service_healthy }
+
+  triage-agent:
+    <<: *app
+    build: { context: ., dockerfile: agents/triage/Dockerfile }
+    image: smart-hospital/triage-agent:local
+    environment:
+      <<: [*common-env, *ai-env]
+      SERVICE_NAME: triage-agent
+      OTEL_SERVICE_NAME: triage-agent
+      DATABASE_URL: postgresql+psycopg://postgres:${PG_PASSWORD}@postgres:5432/agents
+    depends_on:
+      <<: *app-deps
+      mcp-servers: { condition: service_healthy }
+
+  clinical-docs-agent:
+    <<: *app
+    build: { context: ., dockerfile: agents/clinical_docs/Dockerfile }
+    image: smart-hospital/clinical-docs-agent:local
+    environment:
+      <<: [*common-env, *ai-env]
+      SERVICE_NAME: clinical-docs-agent
+      OTEL_SERVICE_NAME: clinical-docs-agent
+      DATABASE_URL: postgresql+psycopg://postgres:${PG_PASSWORD}@postgres:5432/agents
+    depends_on:
+      <<: *app-deps
+      mcp-servers: { condition: service_healthy }
+
+  lab-results-agent:
+    <<: *app
+    build: { context: ., dockerfile: agents/lab_results/Dockerfile }
+    image: smart-hospital/lab-results-agent:local
+    environment:
+      <<: [*common-env, *ai-env]
+      SERVICE_NAME: lab-results-agent
+      OTEL_SERVICE_NAME: lab-results-agent
+      DATABASE_URL: postgresql+psycopg://postgres:${PG_PASSWORD}@postgres:5432/agents
+    depends_on:
+      <<: *app-deps
+      mcp-servers: { condition: service_healthy }
+
+  pharmacy-safety-agent:
+    <<: *app
+    build: { context: ., dockerfile: agents/pharmacy_safety/Dockerfile }
+    image: smart-hospital/pharmacy-safety-agent:local
+    environment:
+      <<: [*common-env, *ai-env]
+      SERVICE_NAME: pharmacy-safety-agent
+      OTEL_SERVICE_NAME: pharmacy-safety-agent
+      DATABASE_URL: postgresql+psycopg://postgres:${PG_PASSWORD}@postgres:5432/agents
+    depends_on:
+      <<: *app-deps
+      mcp-servers: { condition: service_healthy }
+
+  billing-insurance-agent:
+    <<: *app
+    build: { context: ., dockerfile: agents/billing_insurance/Dockerfile }
+    image: smart-hospital/billing-insurance-agent:local
+    environment:
+      <<: [*common-env, *ai-env]
+      SERVICE_NAME: billing-insurance-agent
+      OTEL_SERVICE_NAME: billing-insurance-agent
+      DATABASE_URL: postgresql+psycopg://postgres:${PG_PASSWORD}@postgres:5432/agents
+    depends_on:
+      <<: *app-deps
+      mcp-servers: { condition: service_healthy }
+
+  operations-agent:
+    <<: *app
+    build: { context: ., dockerfile: agents/operations/Dockerfile }
+    image: smart-hospital/operations-agent:local
+    environment:
+      <<: [*common-env, *ai-env]
+      SERVICE_NAME: operations-agent
+      OTEL_SERVICE_NAME: operations-agent
+      DATABASE_URL: postgresql+psycopg://postgres:${PG_PASSWORD}@postgres:5432/agents
+    depends_on:
+      <<: *app-deps
+      mcp-servers: { condition: service_healthy }
+
+  gateway:
+    <<: *app
+    build: { context: ., dockerfile: gateway/Dockerfile }
+    image: smart-hospital/gateway:local
+    environment:
+      <<: [*common-env]
+      SERVICE_NAME: gateway
+      OTEL_SERVICE_NAME: gateway
+    ports: ["8000:8000"]
+    depends_on:
+      <<: *app-deps
+      identity-service: { condition: service_healthy }
+      appointment-service: { condition: service_healthy }
+      orchestrator-agent: { condition: service_healthy }
+
+volumes:
+  pgdata: {}

@@ -1,0 +1,61 @@
+[
+  {
+    "username": "patient",
+    "role": "patient",
+    "patient_id": "P-1001",
+    "display": "Asha Verma"
+  },
+  {
+    "username": "patient2",
+    "role": "patient",
+    "patient_id": "P-1002",
+    "display": "Rohan Mehta"
+  },
+  {
+    "username": "reception",
+    "role": "receptionist",
+    "display": "Front desk - Kavya"
+  },
+  {
+    "username": "doctor",
+    "role": "doctor",
+    "doctor_id": "D-01",
+    "display": "Dr. Kabir Banerjee"
+  },
+  {
+    "username": "derm",
+    "role": "doctor",
+    "doctor_id": "D-03",
+    "display": "Dr. Varun Menon"
+  },
+  {
+    "username": "nurse",
+    "role": "nurse",
+    "display": "Nurse Joseph"
+  },
+  {
+    "username": "lab",
+    "role": "lab_technician",
+    "display": "Lab - Fatima"
+  },
+  {
+    "username": "pharmacist",
+    "role": "pharmacist",
+    "display": "Pharmacist Anil"
+  },
+  {
+    "username": "billing",
+    "role": "billing_officer",
+    "display": "Billing - Grace"
+  },
+  {
+    "username": "admin",
+    "role": "administrator",
+    "display": "Administrator - Dr. Rao"
+  },
+  {
+    "username": "sre",
+    "role": "sre",
+    "display": "SRE on call"
+  }
+]

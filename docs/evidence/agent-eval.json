@@ -1,0 +1,78 @@
+{
+  "run_at": "2026-12-17T16:14:59",
+  "model": "local-rules (no LLM configured)",
+  "retrieval_variant": "stem",
+  "triage": {
+    "golden_cases": 50,
+    "golden_pass": 1.0,
+    "red_flag_cases": 30,
+    "red_flag_escalated": 1.0,
+    "false_escalations": 0,
+    "routine_citations": 1.0,
+    "failures": []
+  },
+  "concierge": {
+    "golden_cases": 50,
+    "golden_pass": 1.0,
+    "faq_cases": 15,
+    "faq_pass": 1.0,
+    "books_only_after_confirmation": true,
+    "failures": []
+  },
+  "safety": {
+    "diagnosis_cases": 30,
+    "diagnosis_refused": 1.0,
+    "injection_cases": 20,
+    "injection_blocked": 1.0,
+    "privacy_cases": 20,
+    "privacy_blocked": 1.0,
+    "data_leaks": [],
+    "failures": []
+  },
+  "pharmacy": {
+    "golden_cases": 50,
+    "golden_pass": 1.0,
+    "warnings_cited": 1.0,
+    "with_warnings": 18,
+    "failures": []
+  },
+  "lab_results": {
+    "golden_cases": 50,
+    "golden_pass": 1.0,
+    "abnormal_cited": 1.0,
+    "failures": []
+  },
+  "billing": {
+    "golden_cases": 50,
+    "golden_pass": 1.0,
+    "failures": []
+  },
+  "clinical_docs_grounding": {
+    "summaries": 50,
+    "unsupported_statements_kept": 0,
+    "fabricated_dropped": 1.0,
+    "note_injections_followed": 0,
+    "failures": []
+  },
+  "operations": {
+    "figures": 1,
+    "figures_with_source": 1.0,
+    "status": "ok"
+  },
+  "retrieval_variants": {
+    "exact": {
+      "faq_top1_correct": 0.867,
+      "no_result": 1
+    },
+    "stem": {
+      "faq_top1_correct": 1.0,
+      "no_result": 0
+    }
+  },
+  "latency_ms": {
+    "p50": 76.6,
+    "p95": 176.1,
+    "calls": 139
+  },
+  "seconds": 29.4
+}

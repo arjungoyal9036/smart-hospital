@@ -1,0 +1,133 @@
+{
+  "_comment": "Service Bus topology. One topic per producing domain; one subscription per consumer, filtered on event_type (SQL filter in Azure, application-level filter in the local broker). maxDeliveryCount=5, then dead-letter.",
+  "max_delivery_count": 5,
+  "lock_duration_seconds": 30,
+  "topics": {
+    "patient-events": {
+      "producer": "patient-service",
+      "subscriptions": {
+        "billing-service": [
+          "PatientRegistered"
+        ],
+        "emr-service": [
+          "PatientRegistered"
+        ],
+        "notification-service": [
+          "PatientRegistered"
+        ]
+      }
+    },
+    "appointment-events": {
+      "producer": "appointment-service",
+      "subscriptions": {
+        "notification-service": [
+          "AppointmentBooked",
+          "AppointmentRescheduled",
+          "AppointmentCancelled",
+          "WaitlistSlotOffered"
+        ],
+        "doctor-staff-service": [
+          "AppointmentBooked",
+          "AppointmentRescheduled",
+          "AppointmentCancelled"
+        ],
+        "emr-service": [
+          "PatientCheckedIn"
+        ],
+        "operations-agent": [
+          "AppointmentBooked",
+          "AppointmentRescheduled",
+          "AppointmentCancelled",
+          "PatientCheckedIn",
+          "AppointmentNoShow"
+        ]
+      }
+    },
+    "emr-events": {
+      "producer": "emr-service",
+      "subscriptions": {
+        "lab-service": [
+          "LabOrdered"
+        ],
+        "pharmacy-service": [
+          "PrescriptionIssued"
+        ],
+        "pharmacy-safety-agent": [
+          "PrescriptionIssued"
+        ],
+        "billing-service": [
+          "EncounterClosed"
+        ],
+        "clinical-docs-agent": [
+          "EncounterClosed"
+        ]
+      }
+    },
+    "lab-events": {
+      "producer": "lab-service",
+      "subscriptions": {
+        "emr-service": [
+          "LabResultReady"
+        ],
+        "notification-service": [
+          "LabResultReady",
+          "CriticalLabValueDetected"
+        ],
+        "lab-results-agent": [
+          "LabResultReady",
+          "CriticalLabValueDetected"
+        ],
+        "billing-service": [
+          "LabResultReady"
+        ]
+      }
+    },
+    "pharmacy-events": {
+      "producer": "pharmacy-service",
+      "subscriptions": {
+        "billing-service": [
+          "MedicationDispensed"
+        ],
+        "emr-service": [
+          "MedicationDispensed"
+        ],
+        "notification-service": [
+          "StockBelowReorderLevel"
+        ],
+        "operations-agent": [
+          "StockBelowReorderLevel"
+        ]
+      }
+    },
+    "bed-events": {
+      "producer": "bed-ward-service",
+      "subscriptions": {
+        "billing-service": [
+          "PatientAdmitted",
+          "PatientDischarged"
+        ],
+        "emr-service": [
+          "PatientAdmitted",
+          "PatientDischarged"
+        ],
+        "notification-service": [
+          "PatientAdmitted",
+          "PatientDischarged"
+        ],
+        "operations-agent": [
+          "PatientAdmitted",
+          "PatientDischarged"
+        ]
+      }
+    },
+    "billing-events": {
+      "producer": "billing-service",
+      "subscriptions": {
+        "notification-service": [
+          "InvoiceGenerated",
+          "PaymentReceived"
+        ]
+      }
+    }
+  }
+}

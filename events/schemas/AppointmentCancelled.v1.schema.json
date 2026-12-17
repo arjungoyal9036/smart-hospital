@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "AppointmentCancelled.v1.schema.json",
+  "title": "AppointmentCancelled (v1) data",
+  "description": "An appointment was cancelled; the slot is offered to the waitlist.",
+  "x-producer": "appointment-service",
+  "x-topic": "appointment-events",
+  "x-consumers": [
+    "doctor-staff-service",
+    "notification-service",
+    "operations-agent"
+  ],
+  "type": "object",
+  "required": [
+    "appointment_id",
+    "department",
+    "slot",
+    "slot_id"
+  ],
+  "properties": {
+    "appointment_id": {
+      "type": "string",
+      "pattern": "^A-"
+    },
+    "slot_id": {
+      "type": "string"
+    },
+    "slot": {
+      "type": "string"
+    },
+    "department": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

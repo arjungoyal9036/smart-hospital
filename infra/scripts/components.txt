@@ -1,0 +1,23 @@
+# app-name|dockerfile (build context = repo root). Shared by deploy.sh, deploy.ps1 and CI (deploy.yml).
+# `broker` (platform event broker) is built and rolled out only when Azure Service Bus is not used (useServiceBus=false).
+identity-service|services/identity/Dockerfile
+patient-service|services/patient/Dockerfile
+doctor-staff-service|services/doctor_staff/Dockerfile
+appointment-service|services/appointment/Dockerfile
+emr-service|services/emr/Dockerfile
+lab-service|services/lab/Dockerfile
+pharmacy-service|services/pharmacy/Dockerfile
+billing-service|services/billing/Dockerfile
+bed-ward-service|services/bed_ward/Dockerfile
+notification-service|services/notification/Dockerfile
+gateway|gateway/Dockerfile
+mcp-servers|agents/mcp_servers/Dockerfile
+orchestrator-agent|agents/orchestrator/Dockerfile
+concierge-agent|agents/concierge/Dockerfile
+triage-agent|agents/triage/Dockerfile
+clinical-docs-agent|agents/clinical_docs/Dockerfile
+lab-results-agent|agents/lab_results/Dockerfile
+pharmacy-safety-agent|agents/pharmacy_safety/Dockerfile
+billing-insurance-agent|agents/billing_insurance/Dockerfile
+operations-agent|agents/operations/Dockerfile
+broker|devplatform/Dockerfile

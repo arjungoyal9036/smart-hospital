@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "AppointmentBooked.v1.schema.json",
+  "title": "AppointmentBooked (v1) data",
+  "description": "A slot was booked (portal, reception or Concierge Agent).",
+  "x-producer": "appointment-service",
+  "x-topic": "appointment-events",
+  "x-consumers": [
+    "doctor-staff-service",
+    "notification-service",
+    "operations-agent"
+  ],
+  "type": "object",
+  "required": [
+    "appointment_id",
+    "channel",
+    "department",
+    "doctor_id",
+    "slot",
+    "slot_id"
+  ],
+  "properties": {
+    "appointment_id": {
+      "type": "string",
+      "pattern": "^A-"
+    },
+    "doctor_id": {
+      "type": "string",
+      "pattern": "^D-"
+    },
+    "department": {
+      "type": "string"
+    },
+    "slot": {
+      "type": "string"
+    },
+    "slot_id": {
+      "type": "string"
+    },
+    "channel": {
+      "enum": [
+        "agent",
+        "portal",
+        "reception"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

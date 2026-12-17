@@ -1,0 +1,7 @@
+// Title: Agent runs, blocks and approvals
+// Purpose: Spec 7.10 reference query 4. Hourly totals of agent runs, guardrail blocks and approvals per agent.
+AppMetrics
+| where TimeGenerated > ago(24h)
+| where Name in ('sh.agent.runs', 'sh.agent.guardrail_blocks', 'sh.agent.approvals')
+| summarize total = sum(Sum) by Name, agent = tostring(Properties.agent), bin(TimeGenerated, 1h)
+| order by TimeGenerated asc

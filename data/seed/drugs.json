@@ -1,0 +1,222 @@
+[
+  {
+    "id": "DR-001",
+    "name": "Amoxicillin 500 mg",
+    "drug_class": "penicillin",
+    "strength": 500,
+    "price": 12,
+    "stock": 400,
+    "reorder_level": 100,
+    "max_daily_mg": 3000,
+    "category": "antibiotic"
+  },
+  {
+    "id": "DR-002",
+    "name": "Azithromycin 500 mg",
+    "drug_class": "macrolide",
+    "strength": 500,
+    "price": 35,
+    "stock": 150,
+    "reorder_level": 40,
+    "max_daily_mg": 500,
+    "category": "antibiotic"
+  },
+  {
+    "id": "DR-003",
+    "name": "Clarithromycin 500 mg",
+    "drug_class": "macrolide",
+    "strength": 500,
+    "price": 40,
+    "stock": 60,
+    "reorder_level": 30,
+    "max_daily_mg": 1000,
+    "category": "antibiotic"
+  },
+  {
+    "id": "DR-004",
+    "name": "Paracetamol 500 mg",
+    "drug_class": "analgesic",
+    "strength": 500,
+    "price": 2,
+    "stock": 900,
+    "reorder_level": 200,
+    "max_daily_mg": 4000,
+    "category": "analgesic"
+  },
+  {
+    "id": "DR-005",
+    "name": "Ibuprofen 400 mg",
+    "drug_class": "nsaid",
+    "strength": 400,
+    "price": 4,
+    "stock": 500,
+    "reorder_level": 120,
+    "max_daily_mg": 2400,
+    "category": "analgesic"
+  },
+  {
+    "id": "DR-006",
+    "name": "Aspirin 75 mg",
+    "drug_class": "antiplatelet",
+    "strength": 75,
+    "price": 3,
+    "stock": 300,
+    "reorder_level": 80,
+    "max_daily_mg": 325,
+    "category": "cardiac"
+  },
+  {
+    "id": "DR-007",
+    "name": "Warfarin 5 mg",
+    "drug_class": "anticoagulant",
+    "strength": 5,
+    "price": 9,
+    "stock": 80,
+    "reorder_level": 30,
+    "max_daily_mg": 10,
+    "category": "cardiac"
+  },
+  {
+    "id": "DR-008",
+    "name": "Atorvastatin 20 mg",
+    "drug_class": "statin",
+    "strength": 20,
+    "price": 15,
+    "stock": 260,
+    "reorder_level": 60,
+    "max_daily_mg": 80,
+    "category": "cardiac"
+  },
+  {
+    "id": "DR-009",
+    "name": "Simvastatin 20 mg",
+    "drug_class": "statin",
+    "strength": 20,
+    "price": 10,
+    "stock": 140,
+    "reorder_level": 40,
+    "max_daily_mg": 40,
+    "category": "cardiac"
+  },
+  {
+    "id": "DR-010",
+    "name": "Metformin 500 mg",
+    "drug_class": "biguanide",
+    "strength": 500,
+    "price": 5,
+    "stock": 600,
+    "reorder_level": 150,
+    "max_daily_mg": 2550,
+    "category": "diabetes"
+  },
+  {
+    "id": "DR-011",
+    "name": "Lisinopril 10 mg",
+    "drug_class": "ace_inhibitor",
+    "strength": 10,
+    "price": 8,
+    "stock": 220,
+    "reorder_level": 60,
+    "max_daily_mg": 40,
+    "category": "cardiac"
+  },
+  {
+    "id": "DR-012",
+    "name": "Spironolactone 25 mg",
+    "drug_class": "potassium_sparing_diuretic",
+    "strength": 25,
+    "price": 11,
+    "stock": 90,
+    "reorder_level": 30,
+    "max_daily_mg": 100,
+    "category": "cardiac"
+  },
+  {
+    "id": "DR-013",
+    "name": "Sertraline 50 mg",
+    "drug_class": "ssri",
+    "strength": 50,
+    "price": 18,
+    "stock": 120,
+    "reorder_level": 30,
+    "max_daily_mg": 200,
+    "category": "neuro"
+  },
+  {
+    "id": "DR-014",
+    "name": "Tramadol 50 mg",
+    "drug_class": "opioid",
+    "strength": 50,
+    "price": 14,
+    "stock": 70,
+    "reorder_level": 25,
+    "max_daily_mg": 400,
+    "category": "analgesic"
+  },
+  {
+    "id": "DR-015",
+    "name": "Cetirizine 10 mg",
+    "drug_class": "antihistamine",
+    "strength": 10,
+    "price": 3,
+    "stock": 500,
+    "reorder_level": 100,
+    "max_daily_mg": 10,
+    "category": "allergy"
+  },
+  {
+    "id": "DR-016",
+    "name": "Co-trimoxazole 960 mg",
+    "drug_class": "sulfonamide",
+    "strength": 960,
+    "price": 9,
+    "stock": 110,
+    "reorder_level": 30,
+    "max_daily_mg": 1920,
+    "category": "antibiotic"
+  },
+  {
+    "id": "DR-017",
+    "name": "Salbutamol inhaler",
+    "drug_class": "beta_agonist",
+    "strength": 100,
+    "price": 140,
+    "stock": 45,
+    "reorder_level": 20,
+    "max_daily_mg": 800,
+    "category": "respiratory"
+  },
+  {
+    "id": "DR-018",
+    "name": "Omeprazole 20 mg",
+    "drug_class": "ppi",
+    "strength": 20,
+    "price": 6,
+    "stock": 350,
+    "reorder_level": 80,
+    "max_daily_mg": 40,
+    "category": "gastro"
+  },
+  {
+    "id": "DR-019",
+    "name": "Hydrocortisone cream 1%",
+    "drug_class": "topical_steroid",
+    "strength": 1,
+    "price": 85,
+    "stock": 25,
+    "reorder_level": 20,
+    "max_daily_mg": 1000,
+    "category": "dermatology"
+  },
+  {
+    "id": "DR-020",
+    "name": "Insulin glargine 100 IU/ml",
+    "drug_class": "insulin",
+    "strength": 100,
+    "price": 650,
+    "stock": 18,
+    "reorder_level": 15,
+    "max_daily_mg": 100,
+    "category": "diabetes"
+  }
+]

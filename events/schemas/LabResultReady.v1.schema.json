@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "LabResultReady.v1.schema.json",
+  "title": "LabResultReady (v1) data",
+  "description": "A verified result is available (one event per test).",
+  "x-producer": "lab-service",
+  "x-topic": "lab-events",
+  "x-consumers": [
+    "billing-service",
+    "emr-service",
+    "lab-results-agent",
+    "notification-service"
+  ],
+  "type": "object",
+  "required": [
+    "abnormal",
+    "critical",
+    "order_id",
+    "patient_id",
+    "result_ref",
+    "test"
+  ],
+  "properties": {
+    "order_id": {
+      "type": "string",
+      "pattern": "^LO-"
+    },
+    "result_ref": {
+      "type": "string",
+      "pattern": "^R-"
+    },
+    "test": {
+      "type": "string"
+    },
+    "abnormal": {
+      "type": "boolean"
+    },
+    "critical": {
+      "type": "boolean"
+    },
+    "patient_id": {
+      "type": "string",
+      "pattern": "^P-"
+    },
+    "test_group": {
+      "type": "string"
+    },
+    "doctor_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "price": {
+      "type": "number"
+    }
+  },
+  "additionalProperties": true
+}

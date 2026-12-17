@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "environmentName": {
+      "value": "dev"
+    },
+    "aiLocation": {
+      "value": "eastus2"
+    },
+    "pgAdminLogin": {
+      "value": "pgadmin"
+    },
+    "apimPublisherEmail": {
+      "value": "oncall@citycare.example"
+    },
+    "apimPublisherName": {
+      "value": "CityCare Smart Hospital (training)"
+    },
+    "corsOrigin": {
+      "value": "*"
+    },
+    "alertEmail": {
+      "value": "oncall@citycare.example"
+    },
+    "alertWebhookUrl": {
+      "value": ""
+    },
+    "monthlyBudget": {
+      "value": 150
+    },
+    "dailyTokenBudget": {
+      "value": 200000
+    },
+    "maxTokensPerRequest": {
+      "value": 2000
+    },
+    "approvalTimeoutMin": {
+      "value": 15
+    },
+    "runbookBaseUrl": {
+      "value": "https://github.com/your-org/smart-hospital/blob/main/monitoring/runbook.md"
+    }
+  }
+}

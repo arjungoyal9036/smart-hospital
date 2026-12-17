@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "PatientDischarged.v1.schema.json",
+  "title": "PatientDischarged (v1) data",
+  "description": "The inpatient stay ended (or was cancelled - compensation); billing adds bed-days.",
+  "x-producer": "bed-ward-service",
+  "x-topic": "bed-events",
+  "x-consumers": [
+    "billing-service",
+    "emr-service",
+    "notification-service",
+    "operations-agent"
+  ],
+  "type": "object",
+  "required": [
+    "admission_id",
+    "bed_id",
+    "days",
+    "patient_id",
+    "reason",
+    "ward"
+  ],
+  "properties": {
+    "admission_id": {
+      "type": "string",
+      "pattern": "^AD-"
+    },
+    "bed_id": {
+      "type": "string"
+    },
+    "ward": {
+      "type": "string"
+    },
+    "days": {
+      "type": "integer"
+    },
+    "patient_id": {
+      "type": "string",
+      "pattern": "^P-"
+    },
+    "reason": {
+      "enum": [
+        "discharged",
+        "cancelled",
+        "transferred_out",
+        "deceased"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,11 @@
+// Title: Slowest endpoints
+// Purpose: Top 20 HTTP endpoints by p95 latency with p50/p99, volume and failure share (excludes health probes).
+AppRequests
+| where TimeGenerated > ago(24h)
+| where Name !has '/health' and Name !has '/ready'
+| summarize calls = count(), p50_ms = percentile(DurationMs, 50), p95_ms = percentile(DurationMs, 95),
+            p99_ms = percentile(DurationMs, 99), failed = countif(Success == false)
+          by AppRoleName, Name
+| where calls >= 5
+| extend failure_pct = round(100.0 * failed / calls, 2)
+| top 20 by p95_ms desc

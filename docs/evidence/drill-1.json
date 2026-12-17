@@ -1,0 +1,44 @@
+{
+  "scenario": 1,
+  "name": "Lab Service stopped",
+  "rule": "event_backlog",
+  "alert": "Event backlog",
+  "alert_target": "emr-events/lab-service",
+  "mttd_s": 74,
+  "mttr_s": 83,
+  "alert_resolved_s": 94,
+  "passed": true,
+  "verified": true,
+  "evidence": {
+    "backlog": {
+      "topic": "emr-events",
+      "subscription": "lab-service",
+      "active": 22,
+      "dead_letter": 0,
+      "oldest_age_s": 73.8,
+      "oldest_dead_letter_age_s": 0
+    },
+    "orders_during_outage": 23,
+    "supervisor": {
+      "name": "lab-service",
+      "port": 8006,
+      "pid": 16104,
+      "running": false,
+      "healthy": false,
+      "stopped": true,
+      "restarts": 0,
+      "restarts_15m": 0,
+      "cpu": null,
+      "memory_mb": null,
+      "revision": "lab-service--r1",
+      "started_at": 1797503002.8126392
+    },
+    "gateway_errors": [],
+    "failing_traces": [
+      "0efa571b523e2c95ac215771f7391500",
+      "4762e584b033f308a04abce282dd172e"
+    ]
+  },
+  "window_scale": 0.3,
+  "at": "2026-12-17T15:56:35"
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "PatientRegistered.v1.schema.json",
+  "title": "PatientRegistered (v1) data",
+  "description": "A new patient record was created (after duplicate check and consent).",
+  "x-producer": "patient-service",
+  "x-topic": "patient-events",
+  "x-consumers": [
+    "billing-service",
+    "emr-service",
+    "notification-service"
+  ],
+  "type": "object",
+  "required": [
+    "insured",
+    "patient_id",
+    "reminders_consent"
+  ],
+  "properties": {
+    "patient_id": {
+      "type": "string",
+      "pattern": "^P-"
+    },
+    "insured": {
+      "type": "boolean"
+    },
+    "reminders_consent": {
+      "type": "boolean"
+    },
+    "preferred_channel": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "PrescriptionIssued.v1.schema.json",
+  "title": "PrescriptionIssued (v1) data",
+  "description": "A prescription was issued; the pharmacy queue and the Pharmacy Safety Agent pick it up.",
+  "x-producer": "emr-service",
+  "x-topic": "emr-events",
+  "x-consumers": [
+    "pharmacy-safety-agent",
+    "pharmacy-service"
+  ],
+  "type": "object",
+  "required": [
+    "encounter_id",
+    "items",
+    "patient_id",
+    "prescription_id"
+  ],
+  "properties": {
+    "prescription_id": {
+      "type": "string",
+      "pattern": "^RX-"
+    },
+    "patient_id": {
+      "type": "string",
+      "pattern": "^P-"
+    },
+    "encounter_id": {
+      "type": "string",
+      "pattern": "^E-"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "drug_id",
+          "dose_mg",
+          "frequency_per_day",
+          "days"
+        ],
+        "properties": {
+          "drug_id": {
+            "type": "string",
+            "pattern": "^DR-"
+          },
+          "dose_mg": {
+            "type": "number"
+          },
+          "frequency_per_day": {
+            "type": "integer"
+          },
+          "days": {
+            "type": "integer"
+          },
+          "quantity": {
+            "type": "integer"
+          }
+        }
+      },
+      "minItems": 1
+    }
+  },
+  "additionalProperties": true
+}

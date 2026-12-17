@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "PatientCheckedIn.v1.schema.json",
+  "title": "PatientCheckedIn (v1) data",
+  "description": "A patient arrived (booked or walk-in); the EMR opens an encounter.",
+  "x-producer": "appointment-service",
+  "x-topic": "appointment-events",
+  "x-consumers": [
+    "emr-service",
+    "operations-agent"
+  ],
+  "type": "object",
+  "required": [
+    "appointment_id",
+    "department",
+    "patient_id",
+    "time"
+  ],
+  "properties": {
+    "appointment_id": {
+      "type": "string",
+      "pattern": "^A-"
+    },
+    "patient_id": {
+      "type": "string",
+      "pattern": "^P-"
+    },
+    "department": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string"
+    },
+    "doctor_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "walk_in": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

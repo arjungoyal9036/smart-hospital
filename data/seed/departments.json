@@ -1,0 +1,47 @@
+[
+  {
+    "id": "general_medicine",
+    "name": "General Medicine",
+    "location": "Block A, Ground floor"
+  },
+  {
+    "id": "dermatology",
+    "name": "Dermatology",
+    "location": "Block B, First floor"
+  },
+  {
+    "id": "cardiology",
+    "name": "Cardiology",
+    "location": "Block C, Second floor"
+  },
+  {
+    "id": "orthopaedics",
+    "name": "Orthopaedics",
+    "location": "Block D, Ground floor"
+  },
+  {
+    "id": "paediatrics",
+    "name": "Paediatrics",
+    "location": "Block B, Ground floor"
+  },
+  {
+    "id": "ent",
+    "name": "ENT",
+    "location": "Block A, First floor"
+  },
+  {
+    "id": "gynaecology",
+    "name": "Gynaecology",
+    "location": "Block D, First floor"
+  },
+  {
+    "id": "neurology",
+    "name": "Neurology",
+    "location": "Block C, First floor"
+  },
+  {
+    "id": "emergency",
+    "name": "Emergency",
+    "location": "Main building, 24 hours"
+  }
+]

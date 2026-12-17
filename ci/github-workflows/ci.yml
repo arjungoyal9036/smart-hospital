@@ -1,0 +1,123 @@
+# CI - runs on every pull request: lint, unit + contract tests, dependency audit,
+# image build for every deployable and Trivy image scan (spec Phase 10 step 4, 6.3 supply chain).
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: '3.11'
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '${{ env.PYTHON_VERSION }}' }
+      - run: pip install ruff
+      - name: ruff lint
+        run: ruff check . --output-format=github
+      - name: ruff format check
+        run: ruff format --check . || echo "::warning::ruff format differences (not blocking)"
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '${{ env.PYTHON_VERSION }}'
+          cache: pip
+      - run: pip install -r requirements.txt pytest pytest-cov
+      - name: unit + contract tests
+        env:
+          EVENT_BUS: local
+          JWT_SECRET: ci-only-not-a-secret-0123456789abcdef
+          JWT_ISSUER: citycare-identity
+          JWT_AUDIENCE: smart-hospital
+          PATIENT_REF_HMAC_KEY: ci-only-hmac-key-0123456789abcdef
+        run: |
+          dirs=""
+          for d in tests/unit tests/contract; do [ -d "$d" ] && dirs="$dirs $d"; done
+          [ -z "$dirs" ] && dirs="tests"
+          pytest $dirs -q --junitxml=test-results.xml --cov=common --cov=services --cov-report=xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            test-results.xml
+            coverage.xml
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '${{ env.PYTHON_VERSION }}' }
+      - run: pip install pip-audit
+      - name: pip-audit (pinned requirements)
+        run: pip-audit -r requirements.txt --strict --desc
+
+  image:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        component:
+          - { name: identity-service, dockerfile: services/identity/Dockerfile }
+          - { name: patient-service, dockerfile: services/patient/Dockerfile }
+          - { name: doctor-staff-service, dockerfile: services/doctor_staff/Dockerfile }
+          - { name: appointment-service, dockerfile: services/appointment/Dockerfile }
+          - { name: emr-service, dockerfile: services/emr/Dockerfile }
+          - { name: lab-service, dockerfile: services/lab/Dockerfile }
+          - { name: pharmacy-service, dockerfile: services/pharmacy/Dockerfile }
+          - { name: billing-service, dockerfile: services/billing/Dockerfile }
+          - { name: bed-ward-service, dockerfile: services/bed_ward/Dockerfile }
+          - { name: notification-service, dockerfile: services/notification/Dockerfile }
+          - { name: gateway, dockerfile: gateway/Dockerfile }
+          - { name: mcp-servers, dockerfile: agents/mcp_servers/Dockerfile }
+          - { name: orchestrator-agent, dockerfile: agents/orchestrator/Dockerfile }
+          - { name: concierge-agent, dockerfile: agents/concierge/Dockerfile }
+          - { name: triage-agent, dockerfile: agents/triage/Dockerfile }
+          - { name: clinical-docs-agent, dockerfile: agents/clinical_docs/Dockerfile }
+          - { name: lab-results-agent, dockerfile: agents/lab_results/Dockerfile }
+          - { name: pharmacy-safety-agent, dockerfile: agents/pharmacy_safety/Dockerfile }
+          - { name: billing-insurance-agent, dockerfile: agents/billing_insurance/Dockerfile }
+          - { name: operations-agent, dockerfile: agents/operations/Dockerfile }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: build ${{ matrix.component.name }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.component.dockerfile }}
+          tags: smart-hospital/${{ matrix.component.name }}:${{ github.sha }}
+          load: true
+          push: false
+          cache-from: type=gha,scope=${{ matrix.component.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.component.name }}
+      - name: trivy image scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: smart-hospital/${{ matrix.component.name }}:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+          format: table
+      - name: container runs as non-root
+        run: |
+          user=$(docker image inspect smart-hospital/${{ matrix.component.name }}:${{ github.sha }} --format '{{.Config.User}}')
+          echo "image user: $user"; [ -n "$user" ] && [ "$user" != "root" ] && [ "$user" != "0" ]

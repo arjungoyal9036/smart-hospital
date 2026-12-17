@@ -1,0 +1,426 @@
+# CD - on push to main: build only the changed components in ACR (tagged with the commit sha),
+# run migrations, roll out a new Container Apps revision with gated traffic shift, smoke test,
+# and roll back to the previous revision automatically on failure (spec Phase 10).
+#
+# Repository variables (Settings > Variables): AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID
+# (federated credential for this repo/branch), AZURE_RESOURCE_GROUP, ACR_NAME.
+# Optional: USE_SERVICEBUS / USE_APIM (true|false) - otherwise detected like infra/scripts/deploy.sh (resource
+# provider registration): without Service Bus the `broker` container app is deployed, without APIM the gateway
+# is the public entry point and the APIM smoke test is skipped. Use the same values as the Bicep deployment.
+# Secrets: SMOKE_PASSWORD (synthetic smoke-test user).
+name: deploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**', 'monitoring/**']
+  workflow_dispatch:
+    inputs:
+      deploy_all:
+        description: 'Rebuild and redeploy every component'
+        type: boolean
+        default: false
+
+permissions:
+  id-token: write   # OIDC token for azure/login (no stored Azure secrets)
+  contents: read
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+env:
+  RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+  ACR: ${{ vars.ACR_NAME }}
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      components: ${{ steps.pick.outputs.components }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            identity-service:
+              - 'services/identity/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'services/__init__.py'
+            patient-service:
+              - 'services/patient/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'services/__init__.py'
+            doctor-staff-service:
+              - 'services/doctor_staff/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'services/__init__.py'
+            appointment-service:
+              - 'services/appointment/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'services/__init__.py'
+            emr-service:
+              - 'services/emr/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'services/__init__.py'
+            lab-service:
+              - 'services/lab/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'services/__init__.py'
+            pharmacy-service:
+              - 'services/pharmacy/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'services/__init__.py'
+            billing-service:
+              - 'services/billing/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'services/__init__.py'
+            bed-ward-service:
+              - 'services/bed_ward/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'services/__init__.py'
+            notification-service:
+              - 'services/notification/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'services/__init__.py'
+            gateway:
+              - 'gateway/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'frontend/**'
+            mcp-servers:
+              - 'agents/mcp_servers/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'agents/__init__.py'
+              - 'agents/guardrails/**'
+              - 'agents/rag/**'
+              - 'agents/shared/**'
+            orchestrator-agent:
+              - 'agents/orchestrator/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'agents/__init__.py'
+              - 'agents/guardrails/**'
+              - 'agents/rag/**'
+              - 'agents/shared/**'
+              - 'data/knowledge_base/**'
+            concierge-agent:
+              - 'agents/concierge/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'agents/__init__.py'
+              - 'agents/guardrails/**'
+              - 'agents/rag/**'
+              - 'agents/shared/**'
+              - 'data/knowledge_base/**'
+            triage-agent:
+              - 'agents/triage/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'agents/__init__.py'
+              - 'agents/guardrails/**'
+              - 'agents/rag/**'
+              - 'agents/shared/**'
+              - 'data/knowledge_base/**'
+            clinical-docs-agent:
+              - 'agents/clinical_docs/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'agents/__init__.py'
+              - 'agents/guardrails/**'
+              - 'agents/rag/**'
+              - 'agents/shared/**'
+              - 'data/knowledge_base/**'
+            lab-results-agent:
+              - 'agents/lab_results/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'agents/__init__.py'
+              - 'agents/guardrails/**'
+              - 'agents/rag/**'
+              - 'agents/shared/**'
+              - 'data/knowledge_base/**'
+            pharmacy-safety-agent:
+              - 'agents/pharmacy_safety/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'agents/__init__.py'
+              - 'agents/guardrails/**'
+              - 'agents/rag/**'
+              - 'agents/shared/**'
+              - 'data/knowledge_base/**'
+            billing-insurance-agent:
+              - 'agents/billing_insurance/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'agents/__init__.py'
+              - 'agents/guardrails/**'
+              - 'agents/rag/**'
+              - 'agents/shared/**'
+              - 'data/knowledge_base/**'
+            operations-agent:
+              - 'agents/operations/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+              - 'agents/__init__.py'
+              - 'agents/guardrails/**'
+              - 'agents/rag/**'
+              - 'agents/shared/**'
+              - 'data/knowledge_base/**'
+            broker:
+              - 'devplatform/**'
+              - 'common/**'
+              - 'events/**'
+              - 'requirements.txt'
+      - id: pick
+        run: |
+          if [ "${{ github.event.inputs.deploy_all }}" = "true" ]; then
+            echo 'components=["identity-service","patient-service","doctor-staff-service","appointment-service","emr-service","lab-service","pharmacy-service","billing-service","bed-ward-service","notification-service","gateway","mcp-servers","orchestrator-agent","concierge-agent","triage-agent","clinical-docs-agent","lab-results-agent","pharmacy-safety-agent","billing-insurance-agent","operations-agent","broker"]' >> "$GITHUB_OUTPUT"
+          else
+            echo 'components=${{ steps.filter.outputs.changes }}' >> "$GITHUB_OUTPUT"
+          fi
+      - run: echo "Changed components -> ${{ steps.pick.outputs.components }}"
+
+  # Which event bus / entry point this environment uses (mirrors infra/scripts/deploy.sh). The broker container
+  # app exists only without Service Bus, so it is dropped from the component list when Service Bus is used.
+  platform:
+    needs: changes
+    if: needs.changes.outputs.components != '[]'
+    runs-on: ubuntu-latest
+    outputs:
+      components: ${{ steps.detect.outputs.components }}
+      use_servicebus: ${{ steps.detect.outputs.use_servicebus }}
+      use_apim: ${{ steps.detect.outputs.use_apim }}
+    steps:
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - id: detect
+        env:
+          COMPONENTS: ${{ needs.changes.outputs.components }}
+          USE_SERVICEBUS: ${{ vars.USE_SERVICEBUS }}
+          USE_APIM: ${{ vars.USE_APIM }}
+        run: |
+          set -euo pipefail
+          registered() { [ "$(az provider show -n "$1" --query registrationState -o tsv 2>/dev/null)" = "Registered" ]; }
+          if [ -z "$USE_SERVICEBUS" ]; then registered Microsoft.ServiceBus && USE_SERVICEBUS=true || USE_SERVICEBUS=false; fi
+          if [ -z "$USE_APIM" ]; then registered Microsoft.ApiManagement && USE_APIM=true || USE_APIM=false; fi
+          comps=$(printf '%s' "$COMPONENTS" | jq -c --arg sb "$USE_SERVICEBUS" 'if $sb == "true" then map(select(. != "broker")) else . end')
+          echo "Service Bus: $USE_SERVICEBUS   API Management: $USE_APIM   components: $comps"
+          {
+            echo "use_servicebus=$USE_SERVICEBUS"
+            echo "use_apim=$USE_APIM"
+            echo "components=$comps"
+          } >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: changes
+    if: needs.changes.outputs.components != '[]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11', cache: pip }
+      - run: pip install -r requirements.txt pytest ruff
+      - run: ruff check .
+      - name: unit + contract tests
+        env: { EVENT_BUS: local, JWT_SECRET: ci-only-not-a-secret-0123456789abcdef, PATIENT_REF_HMAC_KEY: ci-only-hmac-key-0123456789abcdef, JWT_ISSUER: citycare-identity, JWT_AUDIENCE: smart-hospital }
+        run: |
+          dirs=""; for d in tests/unit tests/contract; do [ -d "$d" ] && dirs="$dirs $d"; done
+          pytest ${dirs:-tests} -q
+
+  build:
+    needs: [changes, platform, test]
+    if: needs.platform.outputs.components != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        component: ${{ fromJSON(needs.platform.outputs.components) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: az acr build ${{ matrix.component }}:${{ github.sha }}
+        run: |
+          dockerfile=$(grep "^${{ matrix.component }}|" infra/scripts/components.txt | cut -d'|' -f2)
+          az acr build -r "$ACR" -t "${{ matrix.component }}:$IMAGE_TAG" -f "$dockerfile" . -o none
+      - name: scan pushed image (trivy)
+        run: |
+          TOKEN=$(az acr login -n "$ACR" --expose-token --query accessToken -o tsv)
+          docker run --rm -e TRIVY_USERNAME=00000000-0000-0000-0000-000000000000 -e TRIVY_PASSWORD="$TOKEN" \
+            aquasec/trivy:0.56.2 image --severity CRITICAL --ignore-unfixed --exit-code 1 \
+            "$ACR.azurecr.io/${{ matrix.component }}:$IMAGE_TAG"
+
+  migrate:
+    needs: [changes, platform, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11', cache: pip }
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: database migrations (controlled step)
+        env:
+          COMPONENTS: ${{ needs.platform.outputs.components }}
+        run: |
+          if [ ! -f scripts/migrate.py ]; then echo "scripts/migrate.py not present - skipping"; exit 0; fi
+          pip install -r requirements.txt
+          python scripts/migrate.py --env azure --resource-group "$RG" \
+            --components "$COMPONENTS"
+
+  deploy:
+    needs: [changes, platform, migrate]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        component: ${{ fromJSON(needs.platform.outputs.components) }}
+    steps:
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: new revision with 0% traffic, health gate, then shift traffic
+        env:
+          APP: ${{ matrix.component }}
+        run: |
+          set -euo pipefail
+          az extension add --name containerapp --upgrade -y -o none
+          SUFFIX="r${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}-${GITHUB_SHA::7}"
+          NEW="$APP--$SUFFIX"
+          PREV=$(az containerapp revision list -g "$RG" -n "$APP" \
+                  --query "sort_by([?properties.trafficWeight > \`0\`], &properties.createdTime)[-1].name" -o tsv)
+          echo "previous revision: ${PREV:-<none>}"
+          # pin traffic to the current revision so the new one starts with 0%
+          if [ -n "$PREV" ]; then
+            az containerapp ingress traffic set -g "$RG" -n "$APP" --revision-weight "$PREV=100" -o none
+          fi
+          az containerapp update -g "$RG" -n "$APP" \
+            --image "$ACR.azurecr.io/$APP:$IMAGE_TAG" --revision-suffix "$SUFFIX" -o none
+          # health gate: wait for the revision to be provisioned and healthy (probes /health + /ready)
+          for i in $(seq 1 40); do
+            state=$(az containerapp revision show -g "$RG" -n "$APP" --revision "$NEW" \
+                     --query "[properties.provisioningState, properties.healthState, properties.runningState]" -o tsv | tr '\n\t' '  ')
+            echo "[$i] $NEW: $state"
+            case "$state" in
+              *Failed*|*Unhealthy*) echo "::error::$NEW is unhealthy"; exit 1 ;;
+              *Provisioned*Healthy*) break ;;
+            esac
+            sleep 15
+          done
+          echo "$state" | grep -q Healthy || { echo "::error::$NEW did not become healthy"; exit 1; }
+          # traffic shift: canary 20% for the gateway, then 100%
+          if [ "$APP" = "gateway" ] && [ -n "$PREV" ]; then
+            az containerapp ingress traffic set -g "$RG" -n "$APP" --revision-weight "$PREV=80" "$NEW=20" -o none
+            sleep 60
+          fi
+          az containerapp ingress traffic set -g "$RG" -n "$APP" --revision-weight "$NEW=100" -o none
+          echo "::notice::$APP now serving $NEW (previous: ${PREV:-none})"
+
+  smoke:
+    needs: [changes, platform, deploy]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: smoke test through the gateway (always the backend / entry point)
+        env:
+          SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          GW="https://$(az containerapp show -g "$RG" -n gateway --query properties.configuration.ingress.fqdn -o tsv)"
+          MODE=gateway bash infra/scripts/smoke-test.sh "$GW"
+      - name: smoke test through APIM
+        if: needs.platform.outputs.use_apim == 'true'
+        env:
+          SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          APIM=$(az apim list -g "$RG" --query "[0].gatewayUrl" -o tsv 2>/dev/null || true)
+          if [ -z "$APIM" ]; then
+            echo "::warning::useApim=true but no API Management instance in $RG - APIM smoke test skipped"
+            exit 0
+          fi
+          MODE=apim bash infra/scripts/smoke-test.sh "$APIM"
+      - name: no API Management (gateway is the public entry point)
+        if: needs.platform.outputs.use_apim != 'true'
+        run: echo "API Management not used in this environment - APIM smoke test skipped"
+
+  rollback:
+    needs: [changes, platform, deploy, smoke]
+    if: failure() && needs.platform.outputs.components != '[]' && needs.platform.outputs.components != ''
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        component: ${{ fromJSON(needs.platform.outputs.components) }}
+    steps:
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: shift traffic back to the previous revision and deactivate this run's revision
+        env:
+          APP: ${{ matrix.component }}
+        run: |
+          set -uo pipefail
+          az extension add --name containerapp --upgrade -y -o none
+          MARK="--r${GITHUB_RUN_NUMBER}-"
+          PREV=$(az containerapp revision list -g "$RG" -n "$APP" --all \
+                  --query "sort_by([?properties.active && !contains(name, '$MARK')], &properties.createdTime)[-1].name" -o tsv)
+          if [ -z "$PREV" ]; then echo "::warning::no previous revision for $APP"; exit 0; fi
+          az containerapp ingress traffic set -g "$RG" -n "$APP" --revision-weight "$PREV=100" -o none
+          for r in $(az containerapp revision list -g "$RG" -n "$APP" --query "[?contains(name, '$MARK')].name" -o tsv); do
+            az containerapp revision deactivate -g "$RG" -n "$APP" --revision "$r" -o none || true
+          done
+          echo "::warning::$APP rolled back to $PREV"

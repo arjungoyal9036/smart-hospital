@@ -1,0 +1,28 @@
+// Title: Saga progress - admission to discharge to invoice
+// Purpose: For each business flow (correlation_id) show which saga step it reached and how long each hop took.
+let lookback = 7d;
+let steps = union AppRequests, AppDependencies
+    | where TimeGenerated > ago(lookback)
+    | where Name in ('event.publish', 'event.consume')
+    | extend event_type = tostring(Properties.event_type),
+             correlation_id = coalesce(tostring(Properties.correlation_id), OperationId)
+    | where event_type in ('PatientAdmitted', 'PatientDischarged', 'EncounterClosed', 'InvoiceGenerated', 'PaymentReceived')
+    | project TimeGenerated, correlation_id, event_type, span = Name, AppRoleName, Success;
+steps
+| summarize admitted_at   = minif(TimeGenerated, event_type == 'PatientAdmitted'),
+            discharged_at = minif(TimeGenerated, event_type == 'PatientDischarged'),
+            invoiced_at   = minif(TimeGenerated, event_type == 'InvoiceGenerated'),
+            paid_at       = minif(TimeGenerated, event_type == 'PaymentReceived'),
+            failed_hops   = countif(Success == false),
+            services      = make_set(AppRoleName)
+          by correlation_id
+| where isnotnull(admitted_at)
+| extend stage = case(isnotnull(paid_at), '4-paid',
+                      isnotnull(invoiced_at), '3-invoiced',
+                      isnotnull(discharged_at), '2-discharged',
+                      '1-admitted'),
+         discharge_to_invoice_s = datetime_diff('second', invoiced_at, discharged_at),
+         stuck = isnotnull(discharged_at) and isnull(invoiced_at) and discharged_at < ago(15m)
+| project correlation_id, stage, stuck, admitted_at, discharged_at, invoiced_at, paid_at,
+          discharge_to_invoice_s, failed_hops, services
+| order by admitted_at desc

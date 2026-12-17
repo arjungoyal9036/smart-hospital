@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest==9.2.0
+playwright>=1.49   # scripts/screenshots.py (uses the installed Chrome)
+locust>=2.32       # optional: tests/load/locustfile.py

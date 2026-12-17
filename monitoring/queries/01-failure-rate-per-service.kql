@@ -1,0 +1,7 @@
+// Title: Failure rate per service
+// Purpose: Spec 7.10 reference query 1. Share of failed requests per service (cloud role) in 15-minute bins.
+AppRequests
+| where TimeGenerated > ago(24h)
+| summarize total = count(), failed = countif(Success == false) by bin(TimeGenerated, 15m), AppRoleName
+| extend failure_rate = todouble(failed) / total
+| render timechart

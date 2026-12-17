@@ -1,0 +1,105 @@
+<!--
+  Smart Hospital - APIM global (all APIs) policy.  Deployed by infra/bicep/modules/apim-apis.bicep (format rawxml).
+  Order: CORS -> correlation id -> request size limit -> per-IP rate limit -> JWT validation -> per-user rate limit.
+  Named values: {{jwt-signing-key-b64}} (Key Vault reference, base64 of JWT_SECRET, HS256),
+                {{jwt-issuer}} = citycare-identity, {{jwt-audience}} = smart-hospital, {{cors-origin}}.
+  Anonymous routes: login, health, the web UI (/app/*, which also carries the gateway's /synthetic/search-slots
+  target of the availability test) and GET /doctor-staff/departments. Slot search itself requires a JWT.
+  The gateway and every service still validate the JWT and the role themselves (defence in depth, spec 4.4).
+-->
+<policies>
+    <inbound>
+        <cors allow-credentials="false" terminate-unmatched-request="false">
+            <allowed-origins>
+                <origin>{{cors-origin}}</origin>
+            </allowed-origins>
+            <allowed-methods preflight-result-max-age="300">
+                <method>GET</method>
+                <method>POST</method>
+                <method>PUT</method>
+                <method>PATCH</method>
+                <method>DELETE</method>
+                <method>OPTIONS</method>
+            </allowed-methods>
+            <allowed-headers>
+                <header>Authorization</header>
+                <header>Content-Type</header>
+                <header>x-correlation-id</header>
+            </allowed-headers>
+            <expose-headers>
+                <header>x-correlation-id</header>
+            </expose-headers>
+        </cors>
+
+        <!-- Correlation id: keep the caller's, otherwise mint one; forwarded to the gateway and echoed back. -->
+        <set-variable name="correlationId" value="@(context.Request.Headers.GetValueOrDefault("x-correlation-id", ""))" />
+        <choose>
+            <when condition="@(string.IsNullOrWhiteSpace((string)context.Variables["correlationId"]))">
+                <set-variable name="correlationId" value="@("c-" + context.RequestId.ToString("N").Substring(0, 12))" />
+            </when>
+        </choose>
+        <set-header name="x-correlation-id" exists-action="override">
+            <value>@((string)context.Variables["correlationId"])</value>
+        </set-header>
+
+        <!-- Request size limit: 1 MB (uploads above this go straight to Blob Storage, not through the API). -->
+        <choose>
+            <when condition="@(long.Parse(context.Request.Headers.GetValueOrDefault("Content-Length", "0")) > 1048576)">
+                <return-response>
+                    <set-status code="413" reason="Payload Too Large" />
+                    <set-header name="Content-Type" exists-action="override"><value>application/json</value></set-header>
+                    <set-body>@("{\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"Request body exceeds 1 MB\",\"correlation_id\":\"" + (string)context.Variables["correlationId"] + "\"}}")</set-body>
+                </return-response>
+            </when>
+        </choose>
+
+        <!-- Throttling per client IP (abuse / brute-force protection for login too). -->
+        <rate-limit-by-key calls="120" renewal-period="60" counter-key="@(context.Request.IpAddress)" increment-condition="@(context.Request.Method != "OPTIONS")" />
+
+        <set-variable name="isAnonymous" value="@{
+            var p = context.Request.OriginalUrl.Path.ToLowerInvariant();
+            var m = context.Request.Method;
+            return m == "OPTIONS"
+                || p == "/identity/auth/login"
+                || p.EndsWith("/health")
+                || p == "/app" || p.StartsWith("/app/")
+                || (m == "GET" && p == "/doctor-staff/departments");
+        }" />
+
+        <choose>
+            <when condition="@(!(bool)context.Variables["isAnonymous"])">
+                <validate-jwt header-name="Authorization" require-scheme="Bearer" failed-validation-httpcode="401" failed-validation-error-message="AUTH_INVALID: missing, expired or invalid token" require-expiration-time="true" require-signed-tokens="true" clock-skew="60" output-token-variable-name="jwt">
+                    <issuer-signing-keys>
+                        <key>{{jwt-signing-key-b64}}</key>
+                    </issuer-signing-keys>
+                    <audiences>
+                        <audience>{{jwt-audience}}</audience>
+                    </audiences>
+                    <issuers>
+                        <issuer>{{jwt-issuer}}</issuer>
+                    </issuers>
+                    <required-claims>
+                        <claim name="role" match="any" />
+                    </required-claims>
+                </validate-jwt>
+                <!-- Per-user limit after authentication (sub claim). -->
+                <rate-limit-by-key calls="60" renewal-period="60" counter-key="@(((Jwt)context.Variables["jwt"]).Subject ?? context.Request.IpAddress)" />
+            </when>
+        </choose>
+    </inbound>
+    <backend>
+        <forward-request timeout="60" />
+    </backend>
+    <outbound>
+        <set-header name="x-correlation-id" exists-action="override">
+            <value>@((string)context.Variables["correlationId"])</value>
+        </set-header>
+        <set-header name="X-Powered-By" exists-action="delete" />
+        <set-header name="Server" exists-action="delete" />
+    </outbound>
+    <on-error>
+        <set-header name="x-correlation-id" exists-action="override">
+            <value>@((string)context.Variables.GetValueOrDefault<string>("correlationId", ""))</value>
+        </set-header>
+    </on-error>
+</policies>

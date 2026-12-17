@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "PaymentReceived.v1.schema.json",
+  "title": "PaymentReceived (v1) data",
+  "description": "A payment was recorded against an invoice.",
+  "x-producer": "billing-service",
+  "x-topic": "billing-events",
+  "x-consumers": [
+    "notification-service"
+  ],
+  "type": "object",
+  "required": [
+    "amount",
+    "invoice_id",
+    "method",
+    "patient_id"
+  ],
+  "properties": {
+    "invoice_id": {
+      "type": "string",
+      "pattern": "^INV-"
+    },
+    "amount": {
+      "type": "number"
+    },
+    "method": {
+      "type": "string"
+    },
+    "patient_id": {
+      "type": "string",
+      "pattern": "^P-"
+    }
+  },
+  "additionalProperties": true
+}

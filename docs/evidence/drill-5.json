@@ -1,0 +1,79 @@
+{
+  "scenario": 5,
+  "name": "Malformed events published to Service Bus",
+  "rule": "dead_letter",
+  "alert": "Dead-letter messages",
+  "alert_target": "service-bus",
+  "mttd_s": 9,
+  "mttr_s": 10,
+  "alert_resolved_s": 189,
+  "passed": true,
+  "verified": true,
+  "evidence": {
+    "dead_letter_logs": [
+      {
+        "ts": "2026-12-17T10:40:07.286Z",
+        "service": "doctor-staff-service",
+        "event": "event.dead_lettered",
+        "trace_id": "d9259fa39de39b71e8eb06cd67f97a99",
+        "correlation_id": "c-ab88e2125c60",
+        "error_code": "EVENT_DEAD_LETTER"
+      },
+      {
+        "ts": "2026-12-17T10:40:07.271Z",
+        "service": "notification-service",
+        "event": "event.dead_lettered",
+        "trace_id": "c6b7c771684bdb9dd6b2dbcef3f55c86",
+        "correlation_id": "c-b2e234827b51",
+        "error_code": "EVENT_DEAD_LETTER"
+      },
+      {
+        "ts": "2026-12-17T10:40:07.262Z",
+        "service": "doctor-staff-service",
+        "event": "event.dead_lettered",
+        "trace_id": "63d4984f7313a8a5eef1cde20d1ca961",
+        "correlation_id": "c-08f7cb7b32c7",
+        "error_code": "EVENT_DEAD_LETTER"
+      },
+      {
+        "ts": "2026-12-17T10:40:07.243Z",
+        "service": "notification-service",
+        "event": "event.dead_lettered",
+        "trace_id": "1281181ae9e9e651c932c64ada55a28b",
+        "correlation_id": "c-e1cb23d3f757",
+        "error_code": "EVENT_DEAD_LETTER"
+      },
+      {
+        "ts": "2026-12-17T10:40:07.211Z",
+        "service": "notification-service",
+        "event": "event.dead_lettered",
+        "trace_id": "1d54fd8fe4178eba46cf77cfa617ff1b",
+        "correlation_id": "c-d4d7e57b0ff8",
+        "error_code": "EVENT_DEAD_LETTER"
+      },
+      {
+        "ts": "2026-12-17T10:40:07.189Z",
+        "service": "doctor-staff-service",
+        "event": "event.dead_lettered",
+        "trace_id": "0a1029070e566f6cfddea8df06a5953f",
+        "correlation_id": "c-8ad0b560fe6a",
+        "error_code": "EVENT_DEAD_LETTER"
+      }
+    ],
+    "dlq": {
+      "appointment-events/notification-service": 8,
+      "appointment-events/doctor-staff-service": 8,
+      "appointment-events/emr-service": 8,
+      "appointment-events/operations-agent": 8
+    },
+    "failing_traces": [
+      "54ba454bb0f2c18e640f3c5cb0ed44c2",
+      "bc650a2f9bdb9e4129eec04cc958f537",
+      "0ba03b7f8514dfb57932a02417ed9ab8",
+      "f537b4f24c9e41c997e1e1d72c7ad273",
+      "b7d583426075bcc1a2c25d4ce6e4f426"
+    ]
+  },
+  "window_scale": 0.3,
+  "at": "2026-12-17T16:13:14"
+}

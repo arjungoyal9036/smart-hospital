@@ -1,0 +1,16 @@
+// Title: Approvals waiting for a human
+// Purpose: Approval requests with no decision yet, oldest first, with how long they have been waiting.
+let lookback = 2d;
+let requested = AppTraces
+    | where TimeGenerated > ago(lookback) and Message has 'approval.requested'
+    | project requested_at = TimeGenerated, correlation_id = tostring(Properties.correlation_id),
+              agent = tostring(Properties.agent), role = tostring(Properties.user_role), AppRoleName;
+let closed = AppTraces
+    | where TimeGenerated > ago(lookback)
+    | where Message has 'approval.decided' or Message has 'approval.expired'
+    | project correlation_id = tostring(Properties.correlation_id);
+requested
+| join kind=leftanti closed on correlation_id
+| extend waiting_min = datetime_diff('minute', now(), requested_at)
+| project requested_at, waiting_min, agent, role, correlation_id, AppRoleName
+| order by waiting_min desc

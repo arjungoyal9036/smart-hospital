@@ -1,0 +1,114 @@
+{
+  "scenario": 4,
+  "name": "Expired and forged tokens",
+  "rule": "suspicious_access",
+  "alert": "Suspicious access",
+  "alert_target": "203.0.113.50",
+  "mttd_s": 8,
+  "mttr_s": 8,
+  "alert_resolved_s": 102,
+  "passed": true,
+  "verified": true,
+  "evidence": {
+    "responses": {
+      "401": 20
+    },
+    "data_returned": false,
+    "auth_failures": [
+      {
+        "ts": "2026-12-17T10:38:25.180Z",
+        "service": "gateway",
+        "event": "access.denied",
+        "trace_id": "b4cd8a0ec04911aafdaca84e3e8c4ce5",
+        "correlation_id": "c-fb2303ec6e1f",
+        "error_code": "AUTH_INVALID"
+      },
+      {
+        "ts": "2026-12-17T10:38:25.145Z",
+        "service": "gateway",
+        "event": "access.denied",
+        "trace_id": "56563ab7ed310240a26ed39c1b1fcdbf",
+        "correlation_id": "c-eba093fac281",
+        "error_code": "AUTH_INVALID"
+      },
+      {
+        "ts": "2026-12-17T10:38:25.114Z",
+        "service": "gateway",
+        "event": "access.denied",
+        "trace_id": "06c236f34cbfd115407c705ce411796a",
+        "correlation_id": "c-a1e6e85c6544",
+        "error_code": "AUTH_INVALID"
+      },
+      {
+        "ts": "2026-12-17T10:38:25.096Z",
+        "service": "gateway",
+        "event": "access.denied",
+        "trace_id": "ae9872d4ed354539d0fd97c2297e0a38",
+        "correlation_id": "c-428c9decf3e7",
+        "error_code": "AUTH_INVALID"
+      },
+      {
+        "ts": "2026-12-17T10:38:25.068Z",
+        "service": "gateway",
+        "event": "access.denied",
+        "trace_id": "26aa0aec9d5a1b16957f95d0aa6d8035",
+        "correlation_id": "c-e660e5373cf6",
+        "error_code": "AUTH_INVALID"
+      },
+      {
+        "ts": "2026-12-17T10:38:25.044Z",
+        "service": "gateway",
+        "event": "access.denied",
+        "trace_id": "26fee21ef20892ac343f3f12b57c8726",
+        "correlation_id": "c-636b2f7e561a",
+        "error_code": "AUTH_INVALID"
+      }
+    ],
+    "audit_entries": [
+      {
+        "action": "access.denied",
+        "reason": "expired_token",
+        "status": 401,
+        "source": "203.0.113.50",
+        "resource": "/api/patient/patients/P-1029"
+      },
+      {
+        "action": "access.denied",
+        "reason": "invalid_token",
+        "status": 401,
+        "source": "203.0.113.50",
+        "resource": "/api/patient/patients/P-1028"
+      },
+      {
+        "action": "access.denied",
+        "reason": "expired_token",
+        "status": 401,
+        "source": "203.0.113.50",
+        "resource": "/api/patient/patients/P-1027"
+      },
+      {
+        "action": "access.denied",
+        "reason": "invalid_token",
+        "status": 401,
+        "source": "203.0.113.50",
+        "resource": "/api/patient/patients/P-1026"
+      },
+      {
+        "action": "access.denied",
+        "reason": "expired_token",
+        "status": 401,
+        "source": "203.0.113.50",
+        "resource": "/api/patient/patients/P-1025"
+      }
+    ],
+    "failing_traces": [
+      "54ba454bb0f2c18e640f3c5cb0ed44c2",
+      "bc650a2f9bdb9e4129eec04cc958f537",
+      "0ba03b7f8514dfb57932a02417ed9ab8",
+      "f537b4f24c9e41c997e1e1d72c7ad273",
+      "b7d583426075bcc1a2c25d4ce6e4f426"
+    ]
+  },
+  "window_scale": 0.3,
+  "at": "2026-12-17T16:10:06"
+}

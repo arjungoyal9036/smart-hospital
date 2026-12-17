@@ -1,0 +1,8 @@
+// Title: Availability tests by test and location
+// Purpose: Success rate and duration of the gateway /health and synthetic search-slots tests from each location.
+AppAvailabilityResults
+| where TimeGenerated > ago(24h)
+| summarize runs = count(), failed = countif(Success == false), p95_ms = percentile(DurationMs, 95)
+          by Name, Location, bin(TimeGenerated, 1h)
+| extend availability_pct = round(100.0 * (runs - failed) / runs, 2)
+| order by TimeGenerated asc

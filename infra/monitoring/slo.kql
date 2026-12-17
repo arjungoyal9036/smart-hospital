@@ -1,0 +1,146 @@
+// =====================================================================================
+// Smart Hospital Platform - SLI / SLO queries (spec section 7.8)
+// Run each block separately in the Log Analytics workspace (Logs blade). Every block returns:
+//   sli          - name of the indicator
+//   good, total  - event counts in the SLO window
+//   sli_pct      - measured percentage
+//   target_pct   - SLO target
+//   budget_remaining_pct - share of the error budget still unspent (negative = SLO breached)
+// The same expressions back the SLO tiles on workbooks 01 (platform) and 04 (messaging).
+// =====================================================================================
+
+
+// -------------------------------------------------------------------------------------
+// SLI 1: Gateway availability (successful health checks) - target 99.5 % over 30 days
+// Source: standard availability test against gateway /health from 3 locations.
+// -------------------------------------------------------------------------------------
+let target = 99.5;
+AppAvailabilityResults
+| where TimeGenerated > ago(30d)
+| where Name has 'health'
+| summarize total = count(), good = countif(Success == true)
+| extend sli = 'Gateway availability', sli_pct = round(100.0 * good / total, 3), target_pct = target
+| extend budget_remaining_pct = round(100.0 * (1 - (total - good) / ((1 - target / 100.0) * total)), 1)
+| project sli, good, total, sli_pct, target_pct, budget_remaining_pct
+
+
+// -------------------------------------------------------------------------------------
+// SLI 2: Booking API requests faster than 800 ms - target 95 % over 30 days
+// -------------------------------------------------------------------------------------
+let target = 95.0;
+AppRequests
+| where TimeGenerated > ago(30d)
+| where AppRoleName == 'appointment-service' and Name == 'POST /v1/appointments'
+| summarize total = count(), good = countif(DurationMs < 800)
+| extend sli = 'Booking latency < 800 ms', sli_pct = round(100.0 * good / total, 3), target_pct = target
+| extend budget_remaining_pct = round(100.0 * (1 - (total - good) / ((1 - target / 100.0) * total)), 1)
+| project sli, good, total, sli_pct, target_pct, budget_remaining_pct
+
+
+// -------------------------------------------------------------------------------------
+// SLI 3: Booking requests succeeding (non-5xx) - target 99 % over 30 days
+// -------------------------------------------------------------------------------------
+let target = 99.0;
+AppRequests
+| where TimeGenerated > ago(30d)
+| where AppRoleName == 'appointment-service' and Name == 'POST /v1/appointments'
+| summarize total = count(), good = countif(toint(ResultCode) < 500)
+| extend sli = 'Booking success (non-5xx)', sli_pct = round(100.0 * good / total, 3), target_pct = target
+| extend budget_remaining_pct = round(100.0 * (1 - (total - good) / ((1 - target / 100.0) * total)), 1)
+| project sli, good, total, sli_pct, target_pct, budget_remaining_pct
+
+
+// -------------------------------------------------------------------------------------
+// SLI 4: Lab results delivered to EMR within 60 s of entry - target 95 % over 7 days
+// Source: event.consume span in emr-service for LabResultReady; latency_ms = consume time - occurred_at.
+// -------------------------------------------------------------------------------------
+let target = 95.0;
+union AppRequests, AppDependencies
+| where TimeGenerated > ago(7d)
+| where Name == 'event.consume' and AppRoleName == 'emr-service'
+| where tostring(Properties.event_type) == 'LabResultReady'
+| extend latency_ms = todouble(Properties.latency_ms)
+| summarize total = count(), good = countif(Success == true and latency_ms <= 60000)
+| extend sli = 'Lab result to EMR <= 60 s', sli_pct = round(100.0 * good / total, 3), target_pct = target
+| extend budget_remaining_pct = round(100.0 * (1 - (total - good) / ((1 - target / 100.0) * total)), 1)
+| project sli, good, total, sli_pct, target_pct, budget_remaining_pct
+
+
+// -------------------------------------------------------------------------------------
+// SLI 5: Critical lab alerts delivered to a doctor within 1 minute - target 99 % over 7 days
+// Source: notification-service consuming CriticalLabValueDetected (delivery to the doctor).
+// -------------------------------------------------------------------------------------
+let target = 99.0;
+union AppRequests, AppDependencies
+| where TimeGenerated > ago(7d)
+| where Name == 'event.consume' and AppRoleName == 'notification-service'
+| where tostring(Properties.event_type) == 'CriticalLabValueDetected'
+| extend latency_ms = todouble(Properties.latency_ms)
+| summarize total = count(), good = countif(Success == true and latency_ms <= 60000)
+| extend sli = 'Critical lab alert delivered <= 1 min', sli_pct = round(100.0 * good / total, 3), target_pct = target
+| extend budget_remaining_pct = round(100.0 * (1 - (total - good) / ((1 - target / 100.0) * total)), 1)
+| project sli, good, total, sli_pct, target_pct, budget_remaining_pct
+
+
+// -------------------------------------------------------------------------------------
+// SLI 6: Events processed without dead-lettering - target 99.9 % over 7 days
+// -------------------------------------------------------------------------------------
+let target = 99.9;
+AppMetrics
+| where TimeGenerated > ago(7d)
+| where Name in ('sh.events.consumed', 'sh.events.dead_lettered')
+| summarize consumed = sumif(Sum, Name == 'sh.events.consumed'), dead = sumif(Sum, Name == 'sh.events.dead_lettered')
+| extend total = consumed + dead, good = consumed
+| extend sli = 'Events processed without dead-letter', sli_pct = round(100.0 * good / total, 3), target_pct = target
+| extend budget_remaining_pct = round(100.0 * (1 - (total - good) / ((1 - target / 100.0) * total)), 1)
+| project sli, good, total, sli_pct, target_pct, budget_remaining_pct
+
+
+// -------------------------------------------------------------------------------------
+// SLI 7: Agent requests completed without system error - target 97 % over 7 days
+// 'blocked' (guardrail) is a correct outcome, not a system error.
+// -------------------------------------------------------------------------------------
+let target = 97.0;
+AppMetrics
+| where TimeGenerated > ago(7d)
+| where Name == 'sh.agent.runs'
+| summarize total = sum(Sum), failed = sumif(Sum, tostring(Properties.status) == 'failed')
+| extend good = total - failed
+| extend sli = 'Agent requests without system error', sli_pct = round(100.0 * good / total, 3), target_pct = target
+| extend budget_remaining_pct = round(100.0 * (1 - (total - good) / ((1 - target / 100.0) * total)), 1)
+| project sli, good, total, sli_pct, target_pct, budget_remaining_pct
+
+
+// -------------------------------------------------------------------------------------
+// SLI 8: Time to detect a simulated incident (drill) - target <= 5 minutes per drill
+// The drill script logs 'drill.started' (Properties.scenario = 1..5) when it injects the fault.
+// Part A (Log Analytics): drill start times and the first matching symptom in telemetry.
+// Part B (Azure Resource Graph Explorer): when the alert actually fired. Detection time = B.startDateTime - A.started_at.
+// Record both in the drill log (monitoring/runbook.md).
+// -------------------------------------------------------------------------------------
+let target_min = 5.0;
+let drills = AppTraces
+    | where TimeGenerated > ago(30d) and Message has 'drill.started'
+    | project started_at = TimeGenerated, scenario = tostring(Properties.scenario);
+let symptoms = union
+    (AppRequests | where Success == false | project t = TimeGenerated, signal = strcat('request-failure:', AppRoleName)),
+    (AppTraces | where isnotempty(tostring(Properties.error_code)) | project t = TimeGenerated, signal = tostring(Properties.error_code)),
+    (AppMetrics | where Name in ('sh.events.dead_lettered', 'sh.llm.errors', 'sh.auth.failures') | project t = TimeGenerated, signal = Name);
+drills
+| extend k = 1
+| join kind=inner (symptoms | where t > ago(30d) | extend k = 1) on k
+| where t between (started_at .. started_at + 30m)
+| summarize arg_min(t, signal) by scenario, started_at
+| project scenario, started_at, first_signal_at = t, first_signal = signal
+| extend sli = 'Time to first signal (drill)', minutes_to_signal = round(datetime_diff('second', first_signal_at, started_at) / 60.0, 1), target_min = target_min
+| extend within_target = minutes_to_signal <= target_min
+| project sli, scenario, started_at, first_signal_at, first_signal, minutes_to_signal, target_min, within_target
+| order by started_at desc
+
+// Part B - run in Azure Resource Graph Explorer (not Log Analytics):
+// alertsmanagementresources
+// | where type =~ 'microsoft.alertsmanagement/alerts'
+// | where properties.essentials.targetResourceGroup =~ 'rg-smarthospital-dev'
+// | project alert = tostring(properties.essentials.alertRule), severity = tostring(properties.essentials.severity),
+//           fired_at = todatetime(properties.essentials.startDateTime), state = tostring(properties.essentials.monitorCondition)
+// | order by fired_at desc

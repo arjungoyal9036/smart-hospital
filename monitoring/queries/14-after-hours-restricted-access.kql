@@ -1,0 +1,13 @@
+// Title: After-hours access to restricted records
+// Purpose: Audit events (audit=true) outside 08:00-20:00 IST, by role, service and operation. No identities shown.
+let ist_offset = 5h + 30m;
+AppTraces
+| where TimeGenerated > ago(7d)
+| where tostring(Properties.audit) in~ ('true', '1')
+| extend local_time = TimeGenerated + ist_offset
+| extend local_hour = hourofday(local_time)
+| where local_hour < 8 or local_hour >= 20
+| summarize accesses = count(), first_seen = min(local_time), last_seen = max(local_time),
+            patients = dcount(tostring(Properties.patient_ref))
+          by user_role = tostring(Properties.user_role), AppRoleName, operation = tostring(Properties.operation)
+| order by accesses desc

@@ -1,0 +1,6 @@
+// Title: Forbidden access attempts by role
+// Purpose: Spec 7.10 reference query 5. access.denied (403) events by caller role and service, last 24h.
+AppTraces
+| where Message has 'access.denied' and TimeGenerated > ago(24h)
+| summarize attempts = count() by user_role = tostring(Properties.user_role), AppRoleName
+| order by attempts desc

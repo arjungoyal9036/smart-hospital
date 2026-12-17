@@ -1,0 +1,10 @@
+// Title: RAG retrieval latency and empty-result rate
+// Purpose: rag.retrieve spans per agent: p50/p95 latency and share of retrievals with zero hits.
+union AppRequests, AppDependencies
+| where TimeGenerated > ago(24h) and Name == 'rag.retrieve'
+| extend hits = toint(Properties.hits), agent = coalesce(tostring(Properties.agent), AppRoleName)
+| summarize retrievals = count(), empty = countif(hits == 0),
+            p50_ms = percentile(DurationMs, 50), p95_ms = percentile(DurationMs, 95)
+          by agent, index = tostring(Properties.index)
+| extend empty_rate_pct = round(100.0 * empty / retrievals, 2)
+| order by empty_rate_pct desc

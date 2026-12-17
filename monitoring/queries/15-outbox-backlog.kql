@@ -1,0 +1,14 @@
+// Title: Outbox backlog per service
+// Purpose: Unsent outbox rows (gauge sh.outbox.pending) and publish vs consume rate, to spot a stuck relay.
+let pending = AppMetrics
+    | where TimeGenerated > ago(6h) and Name == 'sh.outbox.pending'
+    | summarize pending = max(Max) by service = coalesce(tostring(Properties.service), AppRoleName), bin(TimeGenerated, 5m);
+let flow = AppMetrics
+    | where TimeGenerated > ago(6h) and Name in ('sh.events.published', 'sh.events.consumed')
+    | summarize published = sumif(Sum, Name == 'sh.events.published'), consumed = sumif(Sum, Name == 'sh.events.consumed')
+              by service = coalesce(tostring(Properties.service), AppRoleName), bin(TimeGenerated, 5m);
+pending
+| join kind=fullouter flow on service, TimeGenerated
+| project TimeGenerated = coalesce(TimeGenerated, TimeGenerated1), service = coalesce(service, service1),
+          pending = coalesce(pending, 0.0), published = coalesce(published, 0.0), consumed = coalesce(consumed, 0.0)
+| order by TimeGenerated asc

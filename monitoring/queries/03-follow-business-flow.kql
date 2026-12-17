@@ -1,0 +1,9 @@
+// Title: Follow one business flow across services
+// Purpose: Spec 7.10 reference query 3. All log lines for one correlation id, in order. Change the id.
+let cid = 'c-8841';
+AppTraces
+| where tostring(Properties.correlation_id) == cid
+| project TimeGenerated, AppRoleName, SeverityLevel, Message, event = tostring(Properties.event),
+          operation = tostring(Properties.operation), status = tostring(Properties.status),
+          error_code = tostring(Properties.error_code), OperationId
+| order by TimeGenerated asc

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "WaitlistSlotOffered.v1.schema.json",
+  "title": "WaitlistSlotOffered (v1) data",
+  "description": "A freed slot was offered to the next waitlisted patient.",
+  "x-producer": "appointment-service",
+  "x-topic": "appointment-events",
+  "x-consumers": [
+    "notification-service"
+  ],
+  "type": "object",
+  "required": [
+    "department",
+    "slot",
+    "slot_id",
+    "waitlist_id"
+  ],
+  "properties": {
+    "waitlist_id": {
+      "type": "string"
+    },
+    "slot_id": {
+      "type": "string"
+    },
+    "slot": {
+      "type": "string"
+    },
+    "department": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

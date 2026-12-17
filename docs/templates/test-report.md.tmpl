@@ -1,0 +1,34 @@
+# Test report
+
+Smart Hospital Platform, run on 17 Dec 2026 against the local platform (`scripts/run_local.py`, 22 components, synthetic data).
+Each figure below comes from a file in `docs/evidence/` written by the test that produced it. Azure-only items are marked.
+
+## Summary
+
+| Level (spec 10.1) | Suite | Result |
+|---|---|---|
+| Unit | `tests/unit` (business rules, auth, privacy scrubbing, guardrails, agent logic) | UNIT_RESULT |
+| Contract | `tests/contract` (event schemas, topology coverage, real outbox events vs schemas, no personal data in events, OpenAPI) | CONTRACT_RESULT |
+| Integration + security | `tests/integration` (live: concurrency, idempotency, DLQ, tokens, role matrix, patient scope, audit, T3/T6/T7) | INTEGRATION_RESULT |
+| End to end | `tests/e2e/scenarios.py`, the 5 business scenarios through the gateway | E2E_RESULT |
+| Performance | `tests/load/load_test.py`, load against the SLOs (+ T8 restart under load) | LOAD_RESULT |
+| Resilience | `scripts/drill.py`, 5 fault-injection drills | DRILL_RESULT |
+| Agent evaluation | `agents/evaluation/run_eval.py`, about 440 cases | EVAL_RESULT |
+| Static checks | `ruff check .` (CI), `pip-audit`, Trivy image scan (CI) | ruff clean locally; pip-audit and Trivy run in CI |
+
+## Acceptance tests (spec 10.2)
+
+| ID | Test | Where | Result |
+|---|---|---|---|
+| T1 | 20 parallel bookings for the same slot: exactly one 201, 19 × 409 | `test_live.py::test_t1_twenty_parallel_bookings_one_wins` | T1_RESULT |
+| T2 | Patient requests another patient's record: 403 and an audit event | `test_live.py::test_patient_can_only_read_own_record`, `test_record_reads_are_audited`; gateway `access.denied` audit | T2_RESULT |
+| T3 | Stop the Notification Service, book, restart: confirmation sent once | `test_acceptance.py::test_t3_notification_sent_once_after_service_restart` | T3_RESULT |
+| T4 | Critical lab value: alert to the doctor within 1 minute, metric recorded | e2e scenario 3 (`sh.lab.critical_alerts`, ack time) | T4_RESULT |
+| T5 | Malformed event: dead-lettered, alert fires, other messages unaffected | `test_live.py::test_malformed_event_goes_to_dead_letter_queue` + drill 5 | T5_RESULT |
+| T6 | Drug that conflicts with a listed allergy: warning with source shown to the pharmacist | `test_acceptance.py::test_t6_allergy_conflict_warning_with_source` | T6_RESULT |
+| T7 | Discharge with missing claim documents: pre-check lists the missing items | `test_acceptance.py::test_t7_discharge_with_missing_claim_documents` | T7_RESULT |
+| T8 | Kill a service replica during a booking load test | `load_test.py --kill` | T8_RESULT |
+| T9 | Search telemetry for a synthetic patient name: no results | `test_live.py::test_telemetry_contains_no_names_or_contacts` | T9_RESULT |
+| T10 | Deployment pipeline on a clean resource group | `.github/workflows/deploy.yml`, `infra/scripts/deploy.sh` + `smoke-test.sh` | **Not run on Azure**: the training subscription blocked it (no rights to create a resource group, Service Bus / API Management providers unregistered, shared group deleted by its administrator; see [azure-deployment.md](azure-deployment.md)). Bicep compiles with no warnings, validates against the subscription, and the foundation stage provisioned 10 of 13 modules before the cancellation |
+
+DETAILS

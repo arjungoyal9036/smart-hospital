@@ -1,0 +1,32 @@
+[
+  {
+    "id": "W-GEN-A",
+    "name": "General Ward A",
+    "beds": 10,
+    "daily_rate": 2500
+  },
+  {
+    "id": "W-GEN-B",
+    "name": "General Ward B",
+    "beds": 10,
+    "daily_rate": 2500
+  },
+  {
+    "id": "W-ICU",
+    "name": "Intensive Care Unit",
+    "beds": 6,
+    "daily_rate": 12000
+  },
+  {
+    "id": "W-PAED",
+    "name": "Paediatric Ward",
+    "beds": 6,
+    "daily_rate": 3000
+  },
+  {
+    "id": "W-MAT",
+    "name": "Maternity Ward",
+    "beds": 6,
+    "daily_rate": 3500
+  }
+]

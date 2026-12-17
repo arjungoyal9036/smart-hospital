@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "LabOrdered.v1.schema.json",
+  "title": "LabOrdered (v1) data",
+  "description": "A doctor ordered lab tests.",
+  "x-producer": "emr-service",
+  "x-topic": "emr-events",
+  "x-consumers": [
+    "lab-service"
+  ],
+  "type": "object",
+  "required": [
+    "encounter_id",
+    "order_id",
+    "patient_id",
+    "tests"
+  ],
+  "properties": {
+    "order_id": {
+      "type": "string",
+      "pattern": "^LO-"
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "encounter_id": {
+      "type": "string",
+      "pattern": "^E-"
+    },
+    "patient_id": {
+      "type": "string",
+      "pattern": "^P-"
+    },
+    "doctor_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

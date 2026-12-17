@@ -1,0 +1,11 @@
+// Title: Error codes by service and operation
+// Purpose: Error taxonomy (spec 7.9) counts from logs and exceptions - answers 'what failed, where and why'.
+union
+    (AppTraces | where TimeGenerated > ago(24h) | where isnotempty(tostring(Properties.error_code))
+        | project TimeGenerated, AppRoleName, error_code = tostring(Properties.error_code),
+                  operation = tostring(Properties.operation), source = 'log'),
+    (AppExceptions | where TimeGenerated > ago(24h)
+        | project TimeGenerated, AppRoleName, error_code = coalesce(tostring(Properties.error_code), ExceptionType),
+                  operation = OperationName, source = 'exception')
+| summarize occurrences = count(), last_seen = max(TimeGenerated) by AppRoleName, error_code, operation
+| order by occurrences desc

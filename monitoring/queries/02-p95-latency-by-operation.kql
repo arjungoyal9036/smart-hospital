@@ -1,0 +1,6 @@
+// Title: p95 latency by operation
+// Purpose: Spec 7.10 reference query 2. The 15 slowest operations (p95) across all services.
+AppRequests
+| where TimeGenerated > ago(6h)
+| summarize p95_ms = percentile(DurationMs, 95), calls = count() by AppRoleName, Name
+| top 15 by p95_ms desc

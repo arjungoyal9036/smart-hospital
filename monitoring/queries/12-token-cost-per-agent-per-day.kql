@@ -1,0 +1,13 @@
+// Title: Token use and estimated cost per agent per day
+// Purpose: sh.llm.tokens by agent, deployment and kind with estimated USD cost (gpt-4o-mini list price; adjust).
+let prompt_usd_per_1k = 0.00025;
+let completion_usd_per_1k = 0.002;
+AppMetrics
+| where TimeGenerated > ago(30d) and Name == 'sh.llm.tokens'
+| extend agent = tostring(Properties.agent), deployment = tostring(Properties.deployment), kind = tostring(Properties.kind)
+| summarize tokens = sum(Sum) by day = bin(TimeGenerated, 1d), agent, deployment, kind
+| extend est_cost_usd = tokens / 1000.0 * iff(kind == 'completion', completion_usd_per_1k, prompt_usd_per_1k)
+| summarize prompt_tokens = sumif(tokens, kind == 'prompt'), completion_tokens = sumif(tokens, kind == 'completion'),
+            total_tokens = sum(tokens), est_cost_usd = round(sum(est_cost_usd), 4)
+          by day, agent, deployment
+| order by day desc, est_cost_usd desc

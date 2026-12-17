@@ -1,0 +1,112 @@
+[
+  {
+    "code": "HB",
+    "name": "Haemoglobin",
+    "group": "haematology",
+    "unit": "g/dL",
+    "ref_low": 12.0,
+    "ref_high": 17.0,
+    "crit_low": 7.0,
+    "crit_high": 20.0,
+    "price": 150
+  },
+  {
+    "code": "WBC",
+    "name": "White cell count",
+    "group": "haematology",
+    "unit": "x10^9/L",
+    "ref_low": 4.0,
+    "ref_high": 11.0,
+    "crit_low": 2.0,
+    "crit_high": 30.0,
+    "price": 150
+  },
+  {
+    "code": "PLT",
+    "name": "Platelets",
+    "group": "haematology",
+    "unit": "x10^9/L",
+    "ref_low": 150,
+    "ref_high": 400,
+    "crit_low": 50,
+    "crit_high": 1000,
+    "price": 150
+  },
+  {
+    "code": "K",
+    "name": "Potassium",
+    "group": "biochemistry",
+    "unit": "mmol/L",
+    "ref_low": 3.5,
+    "ref_high": 5.1,
+    "crit_low": 2.8,
+    "crit_high": 6.2,
+    "price": 220
+  },
+  {
+    "code": "NA",
+    "name": "Sodium",
+    "group": "biochemistry",
+    "unit": "mmol/L",
+    "ref_low": 135,
+    "ref_high": 145,
+    "crit_low": 120,
+    "crit_high": 160,
+    "price": 220
+  },
+  {
+    "code": "GLU",
+    "name": "Glucose (random)",
+    "group": "biochemistry",
+    "unit": "mmol/L",
+    "ref_low": 3.9,
+    "ref_high": 7.8,
+    "crit_low": 2.5,
+    "crit_high": 25.0,
+    "price": 120
+  },
+  {
+    "code": "CREAT",
+    "name": "Creatinine",
+    "group": "biochemistry",
+    "unit": "umol/L",
+    "ref_low": 60,
+    "ref_high": 110,
+    "crit_low": null,
+    "crit_high": 500,
+    "price": 250
+  },
+  {
+    "code": "TROP",
+    "name": "Troponin I",
+    "group": "cardiac",
+    "unit": "ng/L",
+    "ref_low": 0,
+    "ref_high": 34,
+    "crit_low": null,
+    "crit_high": 100,
+    "price": 900
+  },
+  {
+    "code": "HBA1C",
+    "name": "HbA1c",
+    "group": "biochemistry",
+    "unit": "%",
+    "ref_low": 4.0,
+    "ref_high": 5.6,
+    "crit_low": null,
+    "crit_high": null,
+    "price": 450
+  },
+  {
+    "code": "ALT",
+    "name": "Alanine aminotransferase",
+    "group": "biochemistry",
+    "unit": "U/L",
+    "ref_low": 7,
+    "ref_high": 56,
+    "crit_low": null,
+    "crit_high": 1000,
+    "price": 300
+  }
+]

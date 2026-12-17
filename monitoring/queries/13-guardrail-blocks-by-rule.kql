@@ -1,0 +1,6 @@
+// Title: Guardrail blocks by rule
+// Purpose: Which safety rules fire, for which agent, per hour; compare with the 24h hourly baseline.
+AppMetrics
+| where TimeGenerated > ago(24h) and Name == 'sh.agent.guardrail_blocks'
+| summarize blocks = sum(Sum) by rule = tostring(Properties.rule), agent = tostring(Properties.agent), bin(TimeGenerated, 1h)
+| order by TimeGenerated asc
